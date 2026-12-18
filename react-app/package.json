@@ -1,0 +1,33 @@
+{
+  "name": "devpoint-lab6",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "react": "^19.3.0",
+    "react-dom": "^19.3.0",
+    "react-router-dom": "^7.18.3",
+    "zustand": "^5.0.15",
+    "@consta/uikit": "5.33.3",
+    "@consta/icons": "1.7.1",
+    "@bem-react/classname": "^1.6.0",
+    "@bem-react/classnames": "^1.3.10",
+    "@reatom/core": "^3.10.1",
+    "@reatom/npm-react": "^3.10.6",
+    "react-dropzone": "^14.2.3",
+    "react-imask": "^7.2.1",
+    "react-textarea-autosize": "^8.5.3",
+    "react-transition-group": "^4.4.5",
+    "compute-scroll-into-view": "^3.1.1",
+    "date-fns": "^4.1.0"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-react": "^6.1.1",
+    "vite": "^8.3.0"
+  }
+}
