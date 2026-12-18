@@ -865,3 +865,39 @@ article p {
   font-size: 13px;
   margin-left: 6px;
 }
+
+/* Доска задач и карточки проектов */
+.project:hover,
+.ticket:hover,
+.ticket:focus-within {
+  border-color: #b6b0f6;
+  box-shadow: 0 4px 14px #4938ac1a;
+}
+
+.ticket button:focus-visible,
+.ticket select:focus-visible {
+  outline: 3px solid var(--violet);
+  outline-offset: -3px;
+}
+
+.ticket button:active {
+  cursor: grabbing;
+  background: #f4f3ff;
+}
+
+.heading .accent:active,
+.toolbar .outline:active {
+  box-shadow: inset 0 2px 4px #211a672b;
+}
+
+@media (max-width: 560px) {
+  .ticket select,
+  .toolbar button,
+  .heading .accent {
+    min-height: 44px;
+  }
+
+  .ticket select {
+    font-size: 16px;
+  }
+}
