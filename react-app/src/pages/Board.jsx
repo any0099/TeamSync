@@ -4,15 +4,27 @@ import { ArrowLeft, Pencil, MessageSquare, GripVertical, CalendarDays } from 'lu
 import { stages, priorities, dateLabel } from '../data/team'
 import { Avatar, Add, Due, Dot } from '../components/Kit'
 
+const normalize = (text) => text.toLowerCase().replaceAll('ё', 'е')
+
 export default function Board({ project, team, go, show, move }) {
   const [owner, setOwner] = useState('')
   const [query, setQuery] = useState('')
+  const [priority, setPriority] = useState('')
   const tasks = team.tasks.filter((t) => t.project === project.id)
-  const visible = tasks.filter(
-    (t) =>
-      (!owner || authors(t).includes(owner)) &&
-      t.title.toLowerCase().includes(query.trim().toLowerCase()),
-  )
+  const words = normalize(query).trim().split(/\s+/).filter(Boolean)
+  const filtered = owner !== '' || priority !== '' || words.length > 0
+  const visible = tasks.filter((task) => {
+    if (owner && !authors(task).includes(owner)) return false
+    if (priority !== '' && task.priority !== Number(priority)) return false
+    const text = normalize([task.title, task.description].join(' '))
+    return words.every((word) => text.includes(word))
+  })
+
+  function resetFilters() {
+    setQuery('')
+    setOwner('')
+    setPriority('')
+  }
   return (
     <>
       <button className="plain" onClick={() => go('projects')}>
@@ -32,7 +44,7 @@ export default function Board({ project, team, go, show, move }) {
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           aria-label="Поиск по доске"
-          placeholder="Найти задачу"
+          placeholder="Название или описание"
         />
         <select
           aria-label="Фильтр по исполнителю"
@@ -46,6 +58,28 @@ export default function Board({ project, team, go, show, move }) {
             </option>
           ))}
         </select>
+        <select
+          aria-label="Фильтр по приоритету"
+          value={priority}
+          onChange={(e) => setPriority(e.target.value)}
+        >
+          <option value="">Любой приоритет</option>
+          {priorities.map((label, index) => (
+            <option key={label} value={index}>
+              {label}
+            </option>
+          ))}
+        </select>
+      </div>
+      <div className="toolbar">
+        <span role="status">
+          Показано задач — {visible.length} из {tasks.length}
+        </span>
+        {filtered && (
+          <button className="plain" onClick={resetFilters}>
+            Сбросить фильтры
+          </button>
+        )}
         <button className="outline" onClick={() => show('project', project.id)}>
           <Pencil />
           Изменить проект
@@ -61,6 +95,9 @@ export default function Board({ project, team, go, show, move }) {
           {dateLabel(project.due)}
         </span>
       </div>
+      {filtered && visible.length === 0 && (
+        <p className="boardHelp">Совпадений нет. Измените запрос или сбросьте фильтры.</p>
+      )}
       <p className="boardHelp">
         Перетащите задачу или выберите статус. Для сдачи и проверки откройте карточку задачи.
       </p>
