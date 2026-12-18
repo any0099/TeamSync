@@ -1,0 +1,138 @@
+import { authors } from '../lib/education'
+import { useState } from 'react'
+import { ArrowLeft, Pencil, MessageSquare, GripVertical, CalendarDays } from 'lucide-react'
+import { stages, priorities, dateLabel } from '../data/team'
+import { Avatar, Add, Due, Dot } from '../components/Kit'
+
+export default function Board({ project, team, go, show, move }) {
+  const [owner, setOwner] = useState('')
+  const [query, setQuery] = useState('')
+  const tasks = team.tasks.filter((t) => t.project === project.id)
+  const visible = tasks.filter(
+    (t) =>
+      (!owner || authors(t).includes(owner)) &&
+      t.title.toLowerCase().includes(query.trim().toLowerCase()),
+  )
+  return (
+    <>
+      <button className="plain" onClick={() => go('projects')}>
+        <ArrowLeft />
+        Все проекты
+      </button>
+      <div className="between heading">
+        <div>
+          <h1>{project.name}</h1>
+          <p>{project.description}</p>
+        </div>
+        <Add onClick={() => show('task')}>Новая задача</Add>
+      </div>
+      <div className="toolbar">
+        <input
+          type="search"
+          value={query}
+          onChange={(e) => setQuery(e.target.value)}
+          aria-label="Поиск по доске"
+          placeholder="Найти задачу"
+        />
+        <select
+          aria-label="Фильтр по исполнителю"
+          value={owner}
+          onChange={(e) => setOwner(e.target.value)}
+        >
+          <option value="">Все участники</option>
+          {team.users.map((u) => (
+            <option value={u.id} key={u.id}>
+              {u.name}
+            </option>
+          ))}
+        </select>
+        <button className="outline" onClick={() => show('project', project.id)}>
+          <Pencil />
+          Изменить проект
+        </button>
+        <button className="outline" onClick={() => go('score', project.id)}>
+          Вклад и отчёт
+        </button>
+        <button className="plain" onClick={() => go('git', project.id)}>
+          GitHub
+        </button>
+        <span className="due">
+          <CalendarDays />
+          {dateLabel(project.due)}
+        </span>
+      </div>
+      <p className="boardHelp">
+        Перетащите задачу или выберите статус. Для сдачи и проверки откройте карточку задачи.
+      </p>
+      <div className="board">
+        {stages.map((label, status) => {
+          const column = visible.filter((t) => t.status === status)
+          return (
+            <section
+              className="column"
+              key={label}
+              onDragOver={(e) => e.preventDefault()}
+              onDrop={(e) => {
+                e.preventDefault()
+                const t = visible.find((t) => t.id === e.dataTransfer.getData('text/plain'))
+                if (t && t.status !== status) move(t, status)
+              }}
+            >
+              <div className="colTitle">
+                <Dot color={[3, 0, 2, 1][status]} />
+                {label}
+                <small>{column.length}</small>
+              </div>
+              {column.map((t) => (
+                <div
+                  className="ticket card"
+                  draggable
+                  onDragStart={(e) => e.dataTransfer.setData('text/plain', t.id)}
+                  key={t.id}
+                >
+                  <button onClick={() => show('details', t.id)}>
+                    <div className="between">
+                      <span className={'priority p' + t.priority}>{priorities[t.priority]}</span>
+                      <GripVertical />
+                    </div>
+                    <strong>{t.title}</strong>
+                    <div className="between">
+                      <Due task={t} />
+                      {!!t.history.length && (
+                        <small className="inline">
+                          <MessageSquare />
+                          {t.history.length}
+                        </small>
+                      )}
+                      <Avatar user={team.users.find((u) => u.id === t.owner)} />
+                    </div>
+                  </button>
+                  <select
+                    value={status}
+                    aria-label={'Статус — ' + t.title}
+                    onChange={(e) => move(t, +e.target.value)}
+                  >
+                    {stages.map((s, i) => (
+                      <option
+                        key={s}
+                        value={i}
+                        disabled={
+                          (i === 3 && status !== 2 && status !== 3) ||
+                          (status === 2 && i === 0) ||
+                          (status === 3 && i !== 1 && i !== 3)
+                        }
+                      >
+                        {s}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              ))}
+              {!column.length && <p className="empty">Нет задач</p>}
+            </section>
+          )
+        })}
+      </div>
+    </>
+  )
+}

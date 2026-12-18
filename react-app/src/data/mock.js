@@ -10,4 +10,3 @@ export const statuses = {
   done: 'Готово',
 }
 export const priorities = { high: 'Высокий', medium: 'Средний', low: 'Низкий' }
-

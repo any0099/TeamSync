@@ -1,0 +1,422 @@
+import { useState } from 'react'
+import { BookOpen, CalendarDays, Send, ArrowRight, GraduationCap } from 'lucide-react'
+import { uid, day } from '../data/team'
+import { dateTime, shortDate, last, stateOf, stats, snapshot, number } from '../lib/education'
+import { Modal, Add } from '../components/Kit'
+import { Attachment, FileInput } from '../components/Forms'
+
+function CourseForm({ create }) {
+  return (
+    <form
+      onSubmit={(e) => {
+        e.preventDefault()
+        const f = new FormData(e.currentTarget)
+        create({ id: uid(), name: f.get('name').trim(), teacher: f.get('teacher').trim() })
+      }}
+    >
+      <label>
+        Дисциплина
+        <input required pattern=".*\S.*" name="name" maxLength="100" />
+      </label>
+      <label>
+        Имя преподавателя
+        <input name="teacher" required pattern=".*\S.*" maxLength="70" />
+      </label>
+      <button className="accent">Добавить дисциплину</button>
+    </form>
+  )
+}
+
+function JobForm({ course, teams, create }) {
+  const [err, setErr] = useState('')
+  return (
+    <form
+      onSubmit={(e) => {
+        e.preventDefault()
+        const f = new FormData(e.currentTarget)
+        const targets = teams
+          .filter((t) => f.get(t.id))
+          .map((t) => ({ team: t.id, project: f.get(t.id), versions: [] }))
+        if (!f.get('brief').trim()) return setErr('Опишите требования задания.')
+        if (!targets.length) return setErr('Выберите проект хотя бы одной команды.')
+        create({
+          id: uid(),
+          title: f.get('title').trim(),
+          brief: f.get('brief').trim(),
+          due: f.get('due'),
+          course: course.id,
+          targets,
+        })
+      }}
+    >
+      <p>{course.name}</p>
+      <label>
+        Название задания
+        <input name="title" required pattern=".*\S.*" maxLength="120" />
+      </label>
+      <label>
+        Требования
+        <textarea name="brief" required maxLength="3000" />
+      </label>
+      <label>
+        Срок сдачи
+        <input type="date" name="due" required defaultValue={day(7)} />
+      </label>
+      <fieldset>
+        <legend>Проекты команд</legend>
+        {teams.map((t) => (
+          <label key={t.id}>
+            {t.name}
+            <select name={t.id} disabled={!t.projects.length}>
+              <option value="">
+                {t.projects.length ? 'Не выдавать' : 'Сначала создайте проект'}
+              </option>
+              {t.projects.map((p) => (
+                <option key={p.id} value={p.id}>
+                  {p.name}
+                </option>
+              ))}
+            </select>
+          </label>
+        ))}
+      </fieldset>
+      {err && (
+        <p role="alert" className="late">
+          {err}
+        </p>
+      )}
+      <button className="accent">Выдать задание</button>
+    </form>
+  )
+}
+
+function Submission({ team, job, target, teacher, user, course, update }) {
+  const [error, setError] = useState('')
+  const status = stateOf(target),
+    pending = status === 'На проверке'
+  const project = team.projects.find((p) => p.id === target.project)
+  function act(e) {
+    e.preventDefault()
+    const f = new FormData(e.currentTarget),
+      text = f.get('text').trim()
+    const versions = target.versions.slice()
+    if (teacher) {
+      const revise = e.nativeEvent.submitter?.value === 'return'
+      if (revise && !text) return setError('Напишите, что нужно исправить.')
+      versions[versions.length - 1] = {
+        ...last(target),
+        feedback: text,
+        grade: revise ? null : Number(f.get('grade')),
+        reviewed: new Date().toISOString(),
+      }
+    } else {
+      const files = f.getAll('files').filter((x) => x.name)
+      const link = f.get('link').trim()
+      if (!text && !files.length && !link)
+        return setError('Нужны описание результата, ссылка или файл.')
+      versions.push({
+        by: user.name,
+        time: new Date().toISOString(),
+        text,
+        link,
+        files,
+        snapshot: snapshot(team, project.id),
+      })
+    }
+    setError('')
+    update(versions)
+  }
+  return (
+    <div className="details">
+      <strong>
+        {team.name} · {project.name}
+      </strong>
+      <h3>{job.title}</h3>
+      <p>{job.brief}</p>
+      <small>
+        Сдать до {shortDate(job.due)} · {status}
+      </small>
+      {target.versions.map((v, i) => (
+        <article key={i}>
+          <strong>
+            Версия {i + 1} · {v.by}
+          </strong>
+          <small>{dateTime(v.time)}</small>
+          <p>{v.text}</p>
+          {v.link && (
+            <a href={v.link} rel="noreferrer" target="_blank">
+              {v.link}
+            </a>
+          )}
+          {v.files.map((file, j) => (
+            <div key={j}>
+              <Attachment item={{ file }} />
+            </div>
+          ))}
+          <details>
+            <summary>Вклад на момент сдачи</summary>
+            {v.snapshot.rows.map((r, j) => (
+              <p key={j}>
+                {r.name} · {number(r.points)} б. · {number(r.share)}%
+              </p>
+            ))}
+            {v.snapshot.tasks.map((t, j) => (
+              <small key={j}>
+                {t.status === 3 ? '✓' : '○'} {t.title} · {t.people}
+              </small>
+            ))}
+          </details>
+          {v.reviewed && (
+            <div className="feedback">
+              <b>{v.grade ? 'Оценка · ' + v.grade : 'На доработку'}</b>
+              <p>{v.feedback}</p>
+              <small>
+                {course.teacher} · {dateTime(v.reviewed)}
+              </small>
+            </div>
+          )}
+        </article>
+      ))}
+      {(teacher ? pending : !pending && status !== 'Оценено') && (
+        <form onSubmit={act}>
+          <label>
+            {teacher ? 'Отзыв преподавателя' : 'Описание результата'}
+            <textarea name="text" maxLength="4000" />
+          </label>
+          {teacher ? (
+            <label>
+              Оценка
+              <select name="grade">
+                {[5, 4, 3, 2].map((n) => (
+                  <option key={n}>{n}</option>
+                ))}
+              </select>
+            </label>
+          ) : (
+            <>
+              <label>
+                Ссылка на работу
+                <input type="url" pattern="https?://.+" name="link" placeholder="https://…" />
+              </label>
+              <FileInput label="Добавить файлы" />
+            </>
+          )}
+          {error && (
+            <p role="alert" className="late">
+              {error}
+            </p>
+          )}
+          <div className="inline wrap">
+            {teacher ? (
+              <>
+                <button className="accent" value="grade">
+                  Выставить оценку
+                </button>
+                <button className="outline" value="return">
+                  На доработку
+                </button>
+              </>
+            ) : (
+              <button className="accent">
+                <Send />
+                Сдать работу
+              </button>
+            )}
+          </div>
+        </form>
+      )}
+    </div>
+  )
+}
+export function Classroom({ team, user, teams, school, saveSchool, teacher, go, shared }) {
+  const [filter, select] = useState('')
+  const [dialog, set] = useState(null)
+  const { courses, jobs } = school
+  const course = courses.find((c) => c.id === filter) || courses[0]
+  const records = jobs
+    .filter((j) => j.course === course.id)
+    .flatMap((job) =>
+      job.targets
+        .filter((x) => teacher || x.team === team.id)
+        .map((target) => ({ job, target, group: teams.find((t) => t.id === target.team) })),
+    )
+  async function save(changes) {
+    if (!(await saveSchool(changes))) return false
+    set(null)
+    return true
+  }
+  function update(versions) {
+    save({
+      jobs: jobs.map((j) =>
+        j.id !== dialog.job.id
+          ? j
+          : {
+              ...j,
+              targets: j.targets.map((x) => (x.team === dialog.group.id ? { ...x, versions } : x)),
+            },
+      ),
+    })
+  }
+  return (
+    <>
+      <div className="between heading">
+        <div>
+          <h1>{teacher ? 'Кабинет преподавателя' : 'Учебные задания'}</h1>
+          <p>
+            {teacher
+              ? shared
+                ? 'Общий практикум · Все команды'
+                : 'Демонстрационный режим · Все команды'
+              : 'Сдача работ команды ' + team.name}
+          </p>
+        </div>
+        {teacher ? (
+          <div className="inline wrap">
+            <button className="outline" onClick={() => set('course')}>
+              Новая дисциплина
+            </button>
+            <Add onClick={() => set('job')}>Выдать задание</Add>
+          </div>
+        ) : (
+          !shared && (
+            <button className="outline" onClick={() => go('teacher')}>
+              <GraduationCap />
+              Режим преподавателя
+            </button>
+          )
+        )}
+      </div>
+      <div className="courseBox">
+        <BookOpen size={32} />
+        <div>
+          <small>Дисциплина</small>
+          <select
+            aria-label="Дисциплина"
+            value={course.id}
+            onChange={(e) => select(e.target.value)}
+          >
+            {courses.map((c) => (
+              <option key={c.id} value={c.id}>
+                {c.name}
+              </option>
+            ))}
+          </select>
+          <p>{course.teacher}</p>
+        </div>
+        <div className="courseNumbers">
+          {['Ожидает сдачи', 'На проверке', 'Доработка', 'Оценено'].map((s) => (
+            <div key={s}>
+              <b>{records.filter((r) => stateOf(r.target) === s).length}</b>
+              <small>{s}</small>
+            </div>
+          ))}
+        </div>
+      </div>
+      <div className="between sectionTitle">
+        <h2>{teacher ? 'Работы команд' : 'Задания по дисциплине'}</h2>
+      </div>
+      {!records.length && <p className="card empty">По этой дисциплине пока нет заданий.</p>}
+      {records.map(({ job, target, group }) => {
+        const project = group.projects.find((p) => p.id === target.project)
+        const { accepted, tasks, rows } = stats(group, project.id)
+        const state = stateOf(target),
+          grade = last(target)?.grade
+        return (
+          <section className="card block job" key={job.id + group.id}>
+            <div className="between wrap">
+              <span className="small">
+                {group.name} / {project.name}
+              </span>
+              <span
+                className={
+                  'badge ' +
+                  { 'Ожидает сдачи': 's0', Доработка: 'p2', 'На проверке': 's2', Оценено: 's3' }[
+                    state
+                  ]
+                }
+              >
+                {grade ? 'Оценка · ' + grade : state}
+              </span>
+            </div>
+            <h2>{job.title}</h2>
+            <p>{job.brief}</p>
+            <div className="between wrap">
+              <div className="inline wrap">
+                <span className={'due ' + (!last(target) && day() > job.due ? 'late' : '')}>
+                  <CalendarDays />
+                  {shortDate(job.due)}
+                </span>
+                <small>
+                  Задач выполнено {accepted.length} из {tasks.length}
+                </small>
+                <small>Версий · {target.versions.length}</small>
+              </div>
+              <div className="inline wrap">
+                {!teacher && (
+                  <button className="plain" onClick={() => go('board', project.id)}>
+                    К проекту
+                  </button>
+                )}
+                <button className="accent" onClick={() => set({ job, target, group })}>
+                  {teacher
+                    ? state === 'На проверке'
+                      ? 'Проверить'
+                      : 'Подробнее'
+                    : state === 'Доработка'
+                      ? 'Исправить'
+                      : !last(target)
+                        ? 'Сдать работу'
+                        : 'Моя сдача'}
+                  <ArrowRight />
+                </button>
+              </div>
+            </div>
+            {teacher && (
+              <details>
+                <summary>Текущий вклад команды</summary>
+                {rows.map((r) => (
+                  <p key={r.user.id}>
+                    {r.user.name} · {r.done.length} задач · {number(r.share)}%
+                  </p>
+                ))}
+              </details>
+            )}
+          </section>
+        )
+      })}
+      {dialog && (
+        <Modal
+          close={() => set(null)}
+          title={
+            dialog === 'course'
+              ? 'Новая дисциплина'
+              : dialog === 'job'
+                ? 'Выдать задание'
+                : teacher
+                  ? 'Проверка работы'
+                  : 'Сдача работы'
+          }
+        >
+          {dialog === 'course' ? (
+            <CourseForm
+              create={async (c) => {
+                if (await save({ courses: [c, ...courses] })) select(c.id)
+              }}
+            />
+          ) : dialog === 'job' ? (
+            <JobForm course={course} teams={teams} create={(j) => save({ jobs: [j, ...jobs] })} />
+          ) : (
+            <Submission
+              course={course}
+              {...dialog}
+              team={dialog.group}
+              user={user}
+              teacher={teacher}
+              update={update}
+            />
+          )}
+        </Modal>
+      )}
+    </>
+  )
+}

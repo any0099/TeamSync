@@ -1,0 +1,247 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="1020" viewBox="0 0 1440 1020">
+<rect x="0" y="0" width="1440" height="1020" rx="0" opacity="1" fill="rgb(247,248,252)" stroke="none"/>
+<rect x="0" y="0" width="235" height="1020" rx="0" opacity="1" fill="rgb(255,255,255)" stroke="none"/>
+<rect x="234" y="0" width="1" height="1020" rx="0" opacity="1" fill="rgb(230,232,241)" stroke="none"/>
+<svg x="25" y="20.5" width="33" height="33" viewBox="0 0 34 34" fill="none" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" color="rgb(25, 30, 52)"><rect width="34" height="34" rx="10" fill="#6056e9"></rect><path d="M7 9h20l-4 5H7zm6 7h10l-4 5h-6zm0 7h6l-4 4h-2z" fill="#fff"></path></svg>
+<text x="66" y="45.03" fill="rgb(25,30,52)" font-family="Inter, Arial" font-size="23" font-weight="800" letter-spacing="-1.2">TeamSync</text>
+<rect x="16" y="86" width="202" height="51" rx="12" opacity="1" fill="none" stroke="rgb(230,232,241)"/>
+<rect x="27" y="97" width="29" height="29" rx="8" opacity="1" fill="rgb(35,40,65)" stroke="none"/>
+<text x="36.53125" y="116.54" fill="rgb(255,255,255)" font-family="Inter, Arial" font-size="14" font-weight="700" letter-spacing="-0.2">D</text>
+<text x="64" y="116.54" fill="rgb(25,30,52)" font-family="Inter, Arial" font-size="14" font-weight="600" letter-spacing="-0.2">DevPoint</text>
+<svg x="191" y="102.5" xmlns="http://www.w3.org/2000/svg" width="16" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-chevrons-up-down" aria-hidden="true" color="rgb(142, 150, 170)"><path d="m7 15 5 5 5-5"></path><path d="m7 9 5-5 5 5"></path></svg>
+<svg x="28" y="172.5" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-layout-dashboard" aria-hidden="true" color="rgb(83, 93, 117)"><rect width="7" height="9" x="3" y="3" rx="1"></rect><rect width="7" height="5" x="14" y="3" rx="1"></rect><rect width="7" height="9" x="14" y="12" rx="1"></rect><rect width="7" height="5" x="3" y="16" rx="1"></rect></svg>
+<text x="58" y="186.54" fill="rgb(83,93,117)" font-family="Inter, Arial" font-size="14" font-weight="500" letter-spacing="-0.2">Обзор</text>
+<svg x="28" y="212.5" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-folder-kanban" aria-hidden="true" color="rgb(83, 93, 117)"><path d="M4 20h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.93a2 2 0 0 1-1.66-.9l-.82-1.2A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13c0 1.1.9 2 2 2"></path><path d="M8 10v4"></path><path d="M12 10v2"></path><path d="M16 10v6"></path></svg>
+<text x="58" y="226.54" fill="rgb(83,93,117)" font-family="Inter, Arial" font-size="14" font-weight="500" letter-spacing="-0.2">Проекты</text>
+<svg x="28" y="252.5" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-list-checks" aria-hidden="true" color="rgb(83, 93, 117)"><path d="M13 5h8"></path><path d="M13 12h8"></path><path d="M13 19h8"></path><path d="m3 17 2 2 4-4"></path><path d="m3 7 2 2 4-4"></path></svg>
+<text x="58" y="266.54" fill="rgb(83,93,117)" font-family="Inter, Arial" font-size="14" font-weight="500" letter-spacing="-0.2">Мои задачи</text>
+<svg x="28" y="292.5" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-users" aria-hidden="true" color="rgb(83, 93, 117)"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path><path d="M16 3.128a4 4 0 0 1 0 7.744"></path><path d="M22 21v-2a4 4 0 0 0-3-3.87"></path><circle cx="9" cy="7" r="4"></circle></svg>
+<text x="58" y="306.54" fill="rgb(83,93,117)" font-family="Inter, Arial" font-size="14" font-weight="500" letter-spacing="-0.2">Участники</text>
+<svg x="28" y="332.5" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-files" aria-hidden="true" color="rgb(83, 93, 117)"><path d="M15 2h-4a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2V8"></path><path d="M16.706 2.706A2.4 2.4 0 0 0 15 2v5a1 1 0 0 0 1 1h5a2.4 2.4 0 0 0-.706-1.706z"></path><path d="M5 7a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h8a2 2 0 0 0 1.732-1"></path></svg>
+<text x="58" y="346.54" fill="rgb(83,93,117)" font-family="Inter, Arial" font-size="14" font-weight="500" letter-spacing="-0.2">Файлы</text>
+<svg x="28" y="384.5" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-book-open" aria-hidden="true" color="rgb(83, 93, 117)"><path d="M12 5v16"></path><path d="M20.001 19A2 2 0 0 0 22 17V5a2 2 0 0 0-1.999-2L16 3.002A5 5 0 0 0 12 5a5 5 0 0 0-4-2H4a2 2 0 0 0-2 2v12a2 2 0 0 0 1.999 2H8a5 5 0 0 1 4 2 5 5 0 0 1 4-2z"></path></svg>
+<text x="58" y="398.54" fill="rgb(83,93,117)" font-family="Inter, Arial" font-size="14" font-weight="500" letter-spacing="-0.2">Задания</text>
+<svg x="28" y="424.5" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-chart-column lucide-bar-chart-3" aria-hidden="true" color="rgb(83, 93, 117)"><path d="M3 3v16a2 2 0 0 0 2 2h16"></path><path d="M18 17V9"></path><path d="M13 17V5"></path><path d="M8 17v-3"></path></svg>
+<text x="58" y="438.54" fill="rgb(83,93,117)" font-family="Inter, Arial" font-size="14" font-weight="500" letter-spacing="-0.2">Вклад и отчёт</text>
+<svg x="28" y="464.5" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-user-round-search" aria-hidden="true" color="rgb(83, 93, 117)"><circle cx="10" cy="8" r="5"></circle><path d="M2 21a8 8 0 0 1 10.434-7.62"></path><circle cx="18" cy="18" r="3"></circle><path d="m22 22-1.9-1.9"></path></svg>
+<text x="58" y="478.54" fill="rgb(83,93,117)" font-family="Inter, Arial" font-size="14" font-weight="500" letter-spacing="-0.2">Поиск команды</text>
+<svg x="28" y="504.5" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-git-branch" aria-hidden="true" color="rgb(83, 93, 117)"><path d="M15 6a9 9 0 0 0-9 9V3"></path><circle cx="18" cy="6" r="3"></circle><circle cx="6" cy="18" r="3"></circle></svg>
+<text x="58" y="518.54" fill="rgb(83,93,117)" font-family="Inter, Arial" font-size="14" font-weight="500" letter-spacing="-0.2">GitHub</text>
+<rect x="16" y="542" width="202" height="1" rx="0" opacity="1" fill="rgb(201,196,250)" stroke="none"/>
+<rect x="16" y="582" width="202" height="1" rx="0" opacity="1" fill="rgb(201,196,250)" stroke="none"/>
+<rect x="217" y="542" width="1" height="41" rx="0" opacity="1" fill="rgb(201,196,250)" stroke="none"/>
+<svg x="29" y="553.5" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-presentation" aria-hidden="true" color="rgb(80, 69, 190)"><path d="M2 3h20"></path><path d="M21 3v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V3"></path><path d="m7 21 5-5 5 5"></path></svg>
+<text x="59" y="567.54" fill="rgb(80,69,190)" font-family="Inter, Arial" font-size="14" font-weight="500" letter-spacing="-0.2">Преподаватель</text>
+<text x="29" y="614.71" fill="rgb(129,136,160)" font-family="Inter, Arial" font-size="11" font-weight="700" letter-spacing="1">ПРОЕКТЫ</text>
+<svg x="190" y="602" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-plus" aria-hidden="true" color="rgb(129, 136, 160)"><path d="M5 12h14"></path><path d="M12 5v14"></path></svg>
+<rect x="16" y="634" width="202" height="43" rx="10" opacity="1" fill="rgb(238,237,255)" stroke="none"/>
+<rect x="33" y="651" width="9" height="9" rx="3" opacity="1" fill="rgb(101,85,233)" stroke="none"/>
+<text x="58" y="660.54" fill="rgb(87,76,218)" font-family="Inter, Arial" font-size="14" font-weight="600" letter-spacing="-0.2">TeamSync</text>
+<rect x="33" y="698" width="9" height="9" rx="3" opacity="1" fill="rgb(16,139,118)" stroke="none"/>
+<text x="58" y="707.54" fill="rgb(83,93,117)" font-family="Inter, Arial" font-size="14" font-weight="500" letter-spacing="-0.2">Дизайн-система</text>
+<rect x="33" y="745" width="9" height="9" rx="3" opacity="1" fill="rgb(220,107,56)" stroke="none"/>
+<text x="58" y="754.54" fill="rgb(83,93,117)" font-family="Inter, Arial" font-size="14" font-weight="500" letter-spacing="-0.2">Защита проекта</text>
+<svg x="29" y="902" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-graduation-cap" aria-hidden="true" color="rgb(83, 93, 117)"><path d="M21.42 10.922a1 1 0 0 0-.019-1.838L12.83 5.18a2 2 0 0 0-1.66 0L2.6 9.08a1 1 0 0 0 0 1.832l8.57 3.908a2 2 0 0 0 1.66 0z"></path><path d="M22 10v6"></path><path d="M6 12.5V16a6 3 0 0 0 12 0v-3.5"></path></svg>
+<text x="59" y="916.04" fill="rgb(83,93,117)" font-family="Inter, Arial" font-size="14" font-weight="500" letter-spacing="-0.2">Трекер · Часть А</text>
+<rect x="16" y="936.5" width="202" height="1" rx="0" opacity="1" fill="rgb(230,232,241)" stroke="none"/>
+<rect x="20" y="961.25" width="35" height="35" rx="17.5" opacity="1" fill="rgb(250,233,225)" stroke="none"/>
+<text x="28.78125" y="982.57" fill="rgb(180,88,46)" font-family="Inter, Arial" font-size="12" font-weight="700" letter-spacing="-0.2">АХ</text>
+<text x="65" y="973.18" fill="rgb(25,30,52)" font-family="Inter, Arial" font-size="13" font-weight="600" letter-spacing="-0.2">Анатолий Хорт</text>
+<text x="65" y="994.82" fill="rgb(105,113,138)" font-family="Inter, Arial" font-size="12" font-weight="400" letter-spacing="-0.2">Разработчик React</text>
+<svg x="198" y="969.75" xmlns="http://www.w3.org/2000/svg" width="16" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-chevrons-up-down" aria-hidden="true" color="rgb(142, 150, 170)"><path d="m7 15 5 5 5-5"></path><path d="m7 9 5-5 5 5"></path></svg>
+<rect x="235" y="0" width="1205" height="69" rx="0" opacity="1" fill="rgb(255,255,255)" stroke="none"/>
+<rect x="235" y="68" width="1205" height="1" rx="0" opacity="1" fill="rgb(230,232,241)" stroke="none"/>
+<text x="275.96875" y="37.93" fill="rgb(105,113,138)" font-family="Inter, Arial" font-size="13" font-weight="400" letter-spacing="-0.2">DevPoint</text>
+<text x="329.5625" y="37.93" fill="rgb(105,113,138)" font-family="Inter, Arial" font-size="13" font-weight="400" letter-spacing="-0.2">/</text>
+<text x="359.65625" y="37.93" fill="rgb(25,30,52)" font-family="Inter, Arial" font-size="13" font-weight="600" letter-spacing="-0.2">TeamSync</text>
+<rect x="1146.03125" y="15.25" width="196" height="37.5" rx="10" opacity="1" fill="rgb(247,248,251)" stroke="none"/>
+<svg x="1159.03125" y="25" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-search" aria-hidden="true" color="rgb(116, 123, 145)"><path d="m21 21-4.34-4.34"></path><circle cx="11" cy="11" r="8"></circle></svg>
+<text x="1185.03125" y="37.93" fill="rgb(116,123,145)" font-family="Inter, Arial" font-size="13" font-weight="400" letter-spacing="-0.2">Поиск</text>
+<rect x="1364.03125" y="16.5" width="35" height="35" rx="17.5" opacity="1" fill="rgb(250,233,225)" stroke="none"/>
+<text x="1372.8125" y="37.82" fill="rgb(180,88,46)" font-family="Inter, Arial" font-size="12" font-weight="700" letter-spacing="-0.2">АХ</text>
+<svg x="275.96875" y="100.75" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-left" aria-hidden="true" color="rgb(87, 76, 218)"><path d="m12 19-7-7 7-7"></path><path d="M19 12H5"></path></svg>
+<text x="299.96875" y="112.68" fill="rgb(87,76,218)" font-family="Inter, Arial" font-size="13" font-weight="600" letter-spacing="-0.2">Все проекты</text>
+<text x="275.96875" y="166.3" fill="rgb(25,30,52)" font-family="Inter, Arial" font-size="30" font-weight="700" letter-spacing="-1.1">TeamSync</text>
+<text x="275.96875" y="195.430625" fill="rgb(105,113,138)" font-family="Inter, Arial" font-size="14" font-weight="400" letter-spacing="-0.2">Рабочее пространство студенческой команды</text>
+<rect x="1248.546875" y="147.6875" width="150.484375" height="42" rx="10" opacity="1" fill="rgb(87,76,218)" stroke="none"/>
+<svg x="1264.546875" y="159.6875" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-plus" aria-hidden="true" color="rgb(255, 255, 255)"><path d="M5 12h14"></path><path d="M12 5v14"></path></svg>
+<text x="1290.546875" y="173.7275" fill="rgb(255,255,255)" font-family="Inter, Arial" font-size="14" font-weight="600" letter-spacing="-0.2">Новая задача</text>
+<rect x="275.96875" y="224.890625" width="236" height="43" rx="10" opacity="1" fill="rgb(255,255,255)" stroke="none"/>
+<rect x="275.96875" y="224.890625" width="236" height="43" rx="10" opacity="1" fill="none" stroke="rgb(223,225,234)"/>
+<text x="287.96875" y="251.430625" fill="rgb(25,30,52)" font-family="Inter, Arial" font-size="14" font-weight="400" letter-spacing="-0.2">Найти задачу</text>
+<rect x="521.96875" y="225.890625" width="191" height="41" rx="10" opacity="1" fill="rgb(255,255,255)" stroke="none"/>
+<rect x="521.96875" y="225.890625" width="191" height="41" rx="10" opacity="1" fill="none" stroke="rgb(223,225,234)"/>
+<text x="533.96875" y="251.430625" fill="rgb(25,30,52)" font-family="Inter, Arial" font-size="14" font-weight="400" letter-spacing="-0.2">Все участники</text>
+<text x="691.96875" y="251.430625" fill="rgb(25,30,52)" font-family="Inter, Arial" font-size="14" font-weight="400" letter-spacing="-0.2">⌄</text>
+<rect x="722.96875" y="224.890625" width="178.515625" height="43" rx="10" opacity="1" fill="rgb(255,255,255)" stroke="none"/>
+<rect x="722.96875" y="224.890625" width="178.515625" height="43" rx="10" opacity="1" fill="none" stroke="rgb(223,225,234)"/>
+<svg x="739.96875" y="237.390625" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-pencil" aria-hidden="true" color="rgb(25, 30, 52)"><path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"></path><path d="m15 5 4 4"></path></svg>
+<text x="765.96875" y="251.430625" fill="rgb(25,30,52)" font-family="Inter, Arial" font-size="14" font-weight="600" letter-spacing="-0.2">Изменить проект</text>
+<rect x="911.484375" y="224.890625" width="128.28125" height="43" rx="10" opacity="1" fill="rgb(255,255,255)" stroke="none"/>
+<rect x="911.484375" y="224.890625" width="128.28125" height="43" rx="10" opacity="1" fill="none" stroke="rgb(223,225,234)"/>
+<text x="928.484375" y="251.430625" fill="rgb(25,30,52)" font-family="Inter, Arial" font-size="14" font-weight="600" letter-spacing="-0.2">Вклад и отчёт</text>
+<text x="1049.765625" y="250.320625" fill="rgb(87,76,218)" font-family="Inter, Arial" font-size="13" font-weight="600" letter-spacing="-0.2">GitHub</text>
+<svg x="1346.015625" y="238.390625" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-calendar-days" aria-hidden="true" color="rgb(105, 113, 138)"><path d="M8 2v3"></path><path d="M16 2v3"></path><rect x="3" y="3" width="18" height="18" rx="2"></rect><path d="M3 9h18"></path><path d="M8 13h.01"></path><path d="M12 13h.01"></path><path d="M16 13h.01"></path><path d="M8 17h.01"></path><path d="M12 17h.01"></path><path d="M16 17h.01"></path></svg>
+<text x="1368.015625" y="250.210625" fill="rgb(105,113,138)" font-family="Inter, Arial" font-size="12" font-weight="400" letter-spacing="-0.2">1 янв.</text>
+<text x="275.96875" y="301.570625" fill="rgb(105,113,138)" font-family="Inter, Arial" font-size="13" font-weight="400" letter-spacing="-0.2">Перетащите задачу или выберите статус. Для сдачи и проверки откройте карточку задачи.</text>
+<rect x="275.96875" y="323.390625" width="271.765625" height="440" rx="15" opacity="1" fill="rgb(236,238,246)" stroke="none"/>
+<rect x="290.96875" y="345.390625" width="9" height="9" rx="3" opacity="1" fill="rgb(52,116,191)" stroke="none"/>
+<text x="307.96875" y="354.930625" fill="rgb(25,30,52)" font-family="Inter, Arial" font-size="14" font-weight="600" letter-spacing="-0.2">В планах</text>
+<text x="525.421875" y="353.710625" fill="rgb(105,113,138)" font-family="Inter, Arial" font-size="12" font-weight="600" letter-spacing="-0.2">2</text>
+<rect x="285.96875" y="373.390625" width="251.765625" height="190.5" rx="12" opacity="1" fill="rgb(255,255,255)" stroke="none"/>
+<rect x="285.96875" y="373.390625" width="251.765625" height="190.5" rx="12" opacity="1" fill="none" stroke="rgb(230,232,241)"/>
+<rect x="300.96875" y="388.390625" width="63.15625" height="24.5" rx="7" opacity="1" fill="rgb(255,242,214)" stroke="none"/>
+<text x="308.96875" y="404.350625" fill="rgb(145,96,25)" font-family="Inter, Arial" font-size="11" font-weight="600" letter-spacing="-0.2">Средний</text>
+<svg x="506.734375" y="392.640625" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-grip-vertical" aria-hidden="true" color="rgb(137, 146, 170)"><circle cx="9" cy="12" r="1"></circle><circle cx="9" cy="5" r="1"></circle><circle cx="9" cy="19" r="1"></circle><circle cx="15" cy="12" r="1"></circle><circle cx="15" cy="5" r="1"></circle><circle cx="15" cy="19" r="1"></circle></svg>
+<text x="300.96875" y="442.430625" fill="rgb(25,30,52)" font-family="Inter, Arial" font-size="14" font-weight="600" letter-spacing="-0.2">Настроить фильтры по</text>
+<text x="300.96875" y="463.430625" fill="rgb(25,30,52)" font-family="Inter, Arial" font-size="14" font-weight="600" letter-spacing="-0.2">участникам</text>
+<svg x="300.96875" y="493.890625" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-calendar-days" aria-hidden="true" color="rgb(137, 146, 170)"><path d="M8 2v3"></path><path d="M16 2v3"></path><rect x="3" y="3" width="18" height="18" rx="2"></rect><path d="M3 9h18"></path><path d="M8 13h.01"></path><path d="M12 13h.01"></path><path d="M16 13h.01"></path><path d="M8 17h.01"></path><path d="M12 17h.01"></path><path d="M16 17h.01"></path></svg>
+<text x="322.96875" y="505.710625" fill="rgb(105,113,138)" font-family="Inter, Arial" font-size="12" font-weight="400" letter-spacing="-0.2">Завтра</text>
+<rect x="496.734375" y="488.890625" width="26" height="26" rx="13" opacity="1" fill="rgb(250,233,225)" stroke="none"/>
+<text x="502.5" y="504.990625" fill="rgb(180,88,46)" font-family="Inter, Arial" font-size="10" font-weight="700" letter-spacing="-0.2">АХ</text>
+<rect x="286.96875" y="528.890625" width="249.765625" height="34" rx="0" opacity="1" fill="rgb(252,252,254)" stroke="none"/>
+<rect x="286.96875" y="528.890625" width="249.765625" height="1" rx="0" opacity="1" fill="rgb(230,232,241)" stroke="none"/>
+<text x="298.96875" y="550.210625" fill="rgb(98,105,128)" font-family="Inter, Arial" font-size="12" font-weight="400" letter-spacing="-0.2">В планах</text>
+<text x="515.734375" y="550.210625" fill="rgb(98,105,128)" font-family="Inter, Arial" font-size="12" font-weight="400" letter-spacing="-0.2">⌄</text>
+<rect x="285.96875" y="573.890625" width="251.765625" height="169.5" rx="12" opacity="1" fill="rgb(255,255,255)" stroke="none"/>
+<rect x="285.96875" y="573.890625" width="251.765625" height="169.5" rx="12" opacity="1" fill="none" stroke="rgb(230,232,241)"/>
+<rect x="300.96875" y="588.890625" width="63.15625" height="24.5" rx="7" opacity="1" fill="rgb(255,242,214)" stroke="none"/>
+<text x="308.96875" y="604.850625" fill="rgb(145,96,25)" font-family="Inter, Arial" font-size="11" font-weight="600" letter-spacing="-0.2">Средний</text>
+<svg x="506.734375" y="593.140625" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-grip-vertical" aria-hidden="true" color="rgb(137, 146, 170)"><circle cx="9" cy="12" r="1"></circle><circle cx="9" cy="5" r="1"></circle><circle cx="9" cy="19" r="1"></circle><circle cx="15" cy="12" r="1"></circle><circle cx="15" cy="5" r="1"></circle><circle cx="15" cy="19" r="1"></circle></svg>
+<text x="300.96875" y="642.930625" fill="rgb(25,30,52)" font-family="Inter, Arial" font-size="14" font-weight="600" letter-spacing="-0.2">Проверить мобильную версию</text>
+<svg x="300.96875" y="673.390625" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-calendar-days" aria-hidden="true" color="rgb(137, 146, 170)"><path d="M8 2v3"></path><path d="M16 2v3"></path><rect x="3" y="3" width="18" height="18" rx="2"></rect><path d="M3 9h18"></path><path d="M8 13h.01"></path><path d="M12 13h.01"></path><path d="M16 13h.01"></path><path d="M8 17h.01"></path><path d="M12 17h.01"></path><path d="M16 17h.01"></path></svg>
+<text x="322.96875" y="685.210625" fill="rgb(105,113,138)" font-family="Inter, Arial" font-size="12" font-weight="400" letter-spacing="-0.2">22 дек.</text>
+<rect x="496.734375" y="668.390625" width="26" height="26" rx="13" opacity="1" fill="rgb(225,234,245)" stroke="none"/>
+<text x="501.953125" y="684.490625" fill="rgb(43,95,157)" font-family="Inter, Arial" font-size="10" font-weight="700" letter-spacing="-0.2">ВМ</text>
+<rect x="286.96875" y="708.390625" width="249.765625" height="34" rx="0" opacity="1" fill="rgb(252,252,254)" stroke="none"/>
+<rect x="286.96875" y="708.390625" width="249.765625" height="1" rx="0" opacity="1" fill="rgb(230,232,241)" stroke="none"/>
+<text x="298.96875" y="729.710625" fill="rgb(98,105,128)" font-family="Inter, Arial" font-size="12" font-weight="400" letter-spacing="-0.2">В планах</text>
+<text x="515.734375" y="729.710625" fill="rgb(98,105,128)" font-family="Inter, Arial" font-size="12" font-weight="400" letter-spacing="-0.2">⌄</text>
+<rect x="559.734375" y="323.390625" width="271.765625" height="440" rx="15" opacity="1" fill="rgb(236,238,246)" stroke="none"/>
+<rect x="574.734375" y="345.390625" width="9" height="9" rx="3" opacity="1" fill="rgb(101,85,233)" stroke="none"/>
+<text x="591.734375" y="354.930625" fill="rgb(25,30,52)" font-family="Inter, Arial" font-size="14" font-weight="600" letter-spacing="-0.2">В работе</text>
+<text x="809.1875" y="353.710625" fill="rgb(105,113,138)" font-family="Inter, Arial" font-size="12" font-weight="600" letter-spacing="-0.2">2</text>
+<rect x="569.734375" y="373.390625" width="251.765625" height="169.5" rx="12" opacity="1" fill="rgb(255,255,255)" stroke="none"/>
+<rect x="569.734375" y="373.390625" width="251.765625" height="169.5" rx="12" opacity="1" fill="none" stroke="rgb(230,232,241)"/>
+<rect x="584.734375" y="388.390625" width="63.078125" height="24.5" rx="7" opacity="1" fill="rgb(255,232,238)" stroke="none"/>
+<text x="592.734375" y="404.350625" fill="rgb(177,60,88)" font-family="Inter, Arial" font-size="11" font-weight="600" letter-spacing="-0.2">Высокий</text>
+<svg x="790.5" y="392.640625" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-grip-vertical" aria-hidden="true" color="rgb(137, 146, 170)"><circle cx="9" cy="12" r="1"></circle><circle cx="9" cy="5" r="1"></circle><circle cx="9" cy="19" r="1"></circle><circle cx="15" cy="12" r="1"></circle><circle cx="15" cy="5" r="1"></circle><circle cx="15" cy="19" r="1"></circle></svg>
+<text x="584.734375" y="442.430625" fill="rgb(25,30,52)" font-family="Inter, Arial" font-size="14" font-weight="600" letter-spacing="-0.2">Собрать доску задач</text>
+<svg x="584.734375" y="472.890625" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-calendar-days" aria-hidden="true" color="rgb(137, 146, 170)"><path d="M8 2v3"></path><path d="M16 2v3"></path><rect x="3" y="3" width="18" height="18" rx="2"></rect><path d="M3 9h18"></path><path d="M8 13h.01"></path><path d="M12 13h.01"></path><path d="M16 13h.01"></path><path d="M8 17h.01"></path><path d="M12 17h.01"></path><path d="M16 17h.01"></path></svg>
+<text x="606.734375" y="484.710625" fill="rgb(105,113,138)" font-family="Inter, Arial" font-size="12" font-weight="400" letter-spacing="-0.2">Сегодня</text>
+<rect x="780.5" y="467.890625" width="26" height="26" rx="13" opacity="1" fill="rgb(250,233,225)" stroke="none"/>
+<text x="786.265625" y="483.990625" fill="rgb(180,88,46)" font-family="Inter, Arial" font-size="10" font-weight="700" letter-spacing="-0.2">АХ</text>
+<rect x="570.734375" y="507.890625" width="249.765625" height="34" rx="0" opacity="1" fill="rgb(252,252,254)" stroke="none"/>
+<rect x="570.734375" y="507.890625" width="249.765625" height="1" rx="0" opacity="1" fill="rgb(230,232,241)" stroke="none"/>
+<text x="582.734375" y="529.210625" fill="rgb(98,105,128)" font-family="Inter, Arial" font-size="12" font-weight="400" letter-spacing="-0.2">В работе</text>
+<text x="799.5" y="529.210625" fill="rgb(98,105,128)" font-family="Inter, Arial" font-size="12" font-weight="400" letter-spacing="-0.2">⌄</text>
+<rect x="569.734375" y="552.890625" width="251.765625" height="190.5" rx="12" opacity="1" fill="rgb(255,255,255)" stroke="none"/>
+<rect x="569.734375" y="552.890625" width="251.765625" height="190.5" rx="12" opacity="1" fill="none" stroke="rgb(230,232,241)"/>
+<rect x="584.734375" y="567.890625" width="63.078125" height="24.5" rx="7" opacity="1" fill="rgb(255,232,238)" stroke="none"/>
+<text x="592.734375" y="583.850625" fill="rgb(177,60,88)" font-family="Inter, Arial" font-size="11" font-weight="600" letter-spacing="-0.2">Высокий</text>
+<svg x="790.5" y="572.140625" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-grip-vertical" aria-hidden="true" color="rgb(137, 146, 170)"><circle cx="9" cy="12" r="1"></circle><circle cx="9" cy="5" r="1"></circle><circle cx="9" cy="19" r="1"></circle><circle cx="15" cy="12" r="1"></circle><circle cx="15" cy="5" r="1"></circle><circle cx="15" cy="19" r="1"></circle></svg>
+<text x="584.734375" y="621.930625" fill="rgb(25,30,52)" font-family="Inter, Arial" font-size="14" font-weight="600" letter-spacing="-0.2">Сверстать карточку задачи по</text>
+<text x="584.734375" y="642.930625" fill="rgb(25,30,52)" font-family="Inter, Arial" font-size="14" font-weight="600" letter-spacing="-0.2">макету</text>
+<svg x="584.734375" y="673.390625" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-calendar-days" aria-hidden="true" color="rgb(137, 146, 170)"><path d="M8 2v3"></path><path d="M16 2v3"></path><rect x="3" y="3" width="18" height="18" rx="2"></rect><path d="M3 9h18"></path><path d="M8 13h.01"></path><path d="M12 13h.01"></path><path d="M16 13h.01"></path><path d="M8 17h.01"></path><path d="M12 17h.01"></path><path d="M16 17h.01"></path></svg>
+<text x="606.734375" y="685.210625" fill="rgb(105,113,138)" font-family="Inter, Arial" font-size="12" font-weight="400" letter-spacing="-0.2">20 дек.</text>
+<rect x="780.5" y="668.390625" width="26" height="26" rx="13" opacity="1" fill="rgb(225,234,245)" stroke="none"/>
+<text x="785.71875" y="684.490625" fill="rgb(43,95,157)" font-family="Inter, Arial" font-size="10" font-weight="700" letter-spacing="-0.2">ВМ</text>
+<rect x="570.734375" y="708.390625" width="249.765625" height="34" rx="0" opacity="1" fill="rgb(252,252,254)" stroke="none"/>
+<rect x="570.734375" y="708.390625" width="249.765625" height="1" rx="0" opacity="1" fill="rgb(230,232,241)" stroke="none"/>
+<text x="582.734375" y="729.710625" fill="rgb(98,105,128)" font-family="Inter, Arial" font-size="12" font-weight="400" letter-spacing="-0.2">В работе</text>
+<text x="799.5" y="729.710625" fill="rgb(98,105,128)" font-family="Inter, Arial" font-size="12" font-weight="400" letter-spacing="-0.2">⌄</text>
+<rect x="843.5" y="323.390625" width="271.765625" height="440" rx="15" opacity="1" fill="rgb(236,238,246)" stroke="none"/>
+<rect x="858.5" y="345.390625" width="9" height="9" rx="3" opacity="1" fill="rgb(220,107,56)" stroke="none"/>
+<text x="875.5" y="354.930625" fill="rgb(25,30,52)" font-family="Inter, Arial" font-size="14" font-weight="600" letter-spacing="-0.2">На проверке</text>
+<text x="1095.34375" y="353.710625" fill="rgb(105,113,138)" font-family="Inter, Arial" font-size="12" font-weight="600" letter-spacing="-0.2">1</text>
+<rect x="853.5" y="373.390625" width="251.765625" height="169.5" rx="12" opacity="1" fill="rgb(255,255,255)" stroke="none"/>
+<rect x="853.5" y="373.390625" width="251.765625" height="169.5" rx="12" opacity="1" fill="none" stroke="rgb(230,232,241)"/>
+<rect x="868.5" y="388.390625" width="63.078125" height="24.5" rx="7" opacity="1" fill="rgb(255,232,238)" stroke="none"/>
+<text x="876.5" y="404.350625" fill="rgb(177,60,88)" font-family="Inter, Arial" font-size="11" font-weight="600" letter-spacing="-0.2">Высокий</text>
+<svg x="1074.265625" y="392.640625" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-grip-vertical" aria-hidden="true" color="rgb(137, 146, 170)"><circle cx="9" cy="12" r="1"></circle><circle cx="9" cy="5" r="1"></circle><circle cx="9" cy="19" r="1"></circle><circle cx="15" cy="12" r="1"></circle><circle cx="15" cy="5" r="1"></circle><circle cx="15" cy="19" r="1"></circle></svg>
+<text x="868.5" y="442.430625" fill="rgb(25,30,52)" font-family="Inter, Arial" font-size="14" font-weight="600" letter-spacing="-0.2">Описать сценарий сдачи</text>
+<svg x="868.5" y="472.890625" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-calendar-days" aria-hidden="true" color="rgb(137, 146, 170)"><path d="M8 2v3"></path><path d="M16 2v3"></path><rect x="3" y="3" width="18" height="18" rx="2"></rect><path d="M3 9h18"></path><path d="M8 13h.01"></path><path d="M12 13h.01"></path><path d="M16 13h.01"></path><path d="M8 17h.01"></path><path d="M12 17h.01"></path><path d="M16 17h.01"></path></svg>
+<text x="890.5" y="484.710625" fill="rgb(105,113,138)" font-family="Inter, Arial" font-size="12" font-weight="400" letter-spacing="-0.2">21 дек.</text>
+<svg x="981.203125" y="472.890625" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-message-square" aria-hidden="true" color="rgb(137, 146, 170)"><path d="M22 17a2 2 0 0 1-2 2H6.828a2 2 0 0 0-1.414.586l-2.202 2.202A.71.71 0 0 1 2 21.286V5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2z"></path></svg>
+<text x="1007.203125" y="484.710625" fill="rgb(105,113,138)" font-family="Inter, Arial" font-size="12" font-weight="400" letter-spacing="-0.2">1</text>
+<rect x="1064.265625" y="467.890625" width="26" height="26" rx="13" opacity="1" fill="rgb(250,233,225)" stroke="none"/>
+<text x="1070.03125" y="483.990625" fill="rgb(180,88,46)" font-family="Inter, Arial" font-size="10" font-weight="700" letter-spacing="-0.2">АХ</text>
+<rect x="854.5" y="507.890625" width="249.765625" height="34" rx="0" opacity="1" fill="rgb(252,252,254)" stroke="none"/>
+<rect x="854.5" y="507.890625" width="249.765625" height="1" rx="0" opacity="1" fill="rgb(230,232,241)" stroke="none"/>
+<text x="866.5" y="529.210625" fill="rgb(98,105,128)" font-family="Inter, Arial" font-size="12" font-weight="400" letter-spacing="-0.2">На проверке</text>
+<text x="1083.265625" y="529.210625" fill="rgb(98,105,128)" font-family="Inter, Arial" font-size="12" font-weight="400" letter-spacing="-0.2">⌄</text>
+<rect x="1127.265625" y="323.390625" width="271.765625" height="440" rx="15" opacity="1" fill="rgb(236,238,246)" stroke="none"/>
+<rect x="1142.265625" y="345.390625" width="9" height="9" rx="3" opacity="1" fill="rgb(16,139,118)" stroke="none"/>
+<text x="1159.265625" y="354.930625" fill="rgb(25,30,52)" font-family="Inter, Arial" font-size="14" font-weight="600" letter-spacing="-0.2">Готово</text>
+<text x="1376.71875" y="353.710625" fill="rgb(105,113,138)" font-family="Inter, Arial" font-size="12" font-weight="600" letter-spacing="-0.2">2</text>
+<rect x="1137.265625" y="373.390625" width="251.765625" height="169.5" rx="12" opacity="1" fill="rgb(255,255,255)" stroke="none"/>
+<rect x="1137.265625" y="373.390625" width="251.765625" height="169.5" rx="12" opacity="1" fill="none" stroke="rgb(230,232,241)"/>
+<rect x="1152.265625" y="388.390625" width="63.078125" height="24.5" rx="7" opacity="1" fill="rgb(255,232,238)" stroke="none"/>
+<text x="1160.265625" y="404.350625" fill="rgb(177,60,88)" font-family="Inter, Arial" font-size="11" font-weight="600" letter-spacing="-0.2">Высокий</text>
+<svg x="1358.03125" y="392.640625" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-grip-vertical" aria-hidden="true" color="rgb(137, 146, 170)"><circle cx="9" cy="12" r="1"></circle><circle cx="9" cy="5" r="1"></circle><circle cx="9" cy="19" r="1"></circle><circle cx="15" cy="12" r="1"></circle><circle cx="15" cy="5" r="1"></circle><circle cx="15" cy="19" r="1"></circle></svg>
+<text x="1152.265625" y="442.430625" fill="rgb(25,30,52)" font-family="Inter, Arial" font-size="14" font-weight="600" letter-spacing="-0.2">Сверстать навигацию</text>
+<svg x="1152.265625" y="472.890625" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-calendar-days" aria-hidden="true" color="rgb(137, 146, 170)"><path d="M8 2v3"></path><path d="M16 2v3"></path><rect x="3" y="3" width="18" height="18" rx="2"></rect><path d="M3 9h18"></path><path d="M8 13h.01"></path><path d="M12 13h.01"></path><path d="M16 13h.01"></path><path d="M8 17h.01"></path><path d="M12 17h.01"></path><path d="M16 17h.01"></path></svg>
+<text x="1174.265625" y="484.710625" fill="rgb(105,113,138)" font-family="Inter, Arial" font-size="12" font-weight="400" letter-spacing="-0.2">17 дек.</text>
+<rect x="1348.03125" y="467.890625" width="26" height="26" rx="13" opacity="1" fill="rgb(250,233,225)" stroke="none"/>
+<text x="1353.796875" y="483.990625" fill="rgb(180,88,46)" font-family="Inter, Arial" font-size="10" font-weight="700" letter-spacing="-0.2">АХ</text>
+<rect x="1138.265625" y="507.890625" width="249.765625" height="34" rx="0" opacity="1" fill="rgb(252,252,254)" stroke="none"/>
+<rect x="1138.265625" y="507.890625" width="249.765625" height="1" rx="0" opacity="1" fill="rgb(230,232,241)" stroke="none"/>
+<text x="1150.265625" y="529.210625" fill="rgb(98,105,128)" font-family="Inter, Arial" font-size="12" font-weight="400" letter-spacing="-0.2">Готово</text>
+<text x="1367.03125" y="529.210625" fill="rgb(98,105,128)" font-family="Inter, Arial" font-size="12" font-weight="400" letter-spacing="-0.2">⌄</text>
+<rect x="1137.265625" y="552.890625" width="251.765625" height="169.5" rx="12" opacity="1" fill="rgb(255,255,255)" stroke="none"/>
+<rect x="1137.265625" y="552.890625" width="251.765625" height="169.5" rx="12" opacity="1" fill="none" stroke="rgb(230,232,241)"/>
+<rect x="1152.265625" y="567.890625" width="63.15625" height="24.5" rx="7" opacity="1" fill="rgb(255,242,214)" stroke="none"/>
+<text x="1160.265625" y="583.850625" fill="rgb(145,96,25)" font-family="Inter, Arial" font-size="11" font-weight="600" letter-spacing="-0.2">Средний</text>
+<svg x="1358.03125" y="572.140625" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-grip-vertical" aria-hidden="true" color="rgb(137, 146, 170)"><circle cx="9" cy="12" r="1"></circle><circle cx="9" cy="5" r="1"></circle><circle cx="9" cy="19" r="1"></circle><circle cx="15" cy="12" r="1"></circle><circle cx="15" cy="5" r="1"></circle><circle cx="15" cy="19" r="1"></circle></svg>
+<text x="1152.265625" y="621.930625" fill="rgb(25,30,52)" font-family="Inter, Arial" font-size="14" font-weight="600" letter-spacing="-0.2">Согласовать структуру проекта</text>
+<svg x="1152.265625" y="652.390625" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-calendar-days" aria-hidden="true" color="rgb(137, 146, 170)"><path d="M8 2v3"></path><path d="M16 2v3"></path><rect x="3" y="3" width="18" height="18" rx="2"></rect><path d="M3 9h18"></path><path d="M8 13h.01"></path><path d="M12 13h.01"></path><path d="M16 13h.01"></path><path d="M8 17h.01"></path><path d="M12 17h.01"></path><path d="M16 17h.01"></path></svg>
+<text x="1174.265625" y="664.210625" fill="rgb(105,113,138)" font-family="Inter, Arial" font-size="12" font-weight="400" letter-spacing="-0.2">16 дек.</text>
+<rect x="1348.03125" y="647.390625" width="26" height="26" rx="13" opacity="1" fill="rgb(225,234,245)" stroke="none"/>
+<text x="1353.25" y="663.490625" fill="rgb(43,95,157)" font-family="Inter, Arial" font-size="10" font-weight="700" letter-spacing="-0.2">ВМ</text>
+<rect x="1138.265625" y="687.390625" width="249.765625" height="34" rx="0" opacity="1" fill="rgb(252,252,254)" stroke="none"/>
+<rect x="1138.265625" y="687.390625" width="249.765625" height="1" rx="0" opacity="1" fill="rgb(230,232,241)" stroke="none"/>
+<text x="1150.265625" y="708.710625" fill="rgb(98,105,128)" font-family="Inter, Arial" font-size="12" font-weight="400" letter-spacing="-0.2">Готово</text>
+<text x="1367.03125" y="708.710625" fill="rgb(98,105,128)" font-family="Inter, Arial" font-size="12" font-weight="400" letter-spacing="-0.2">⌄</text>
+<rect x="0" y="0" width="1440" height="1020" rx="0" opacity="0.39215686274509803" fill="rgb(24,25,53)" stroke="none"/>
+<rect x="460" y="121" width="520" height="778" rx="20" opacity="1" fill="rgb(255,255,255)" stroke="none"/>
+<text x="485" y="167.511875" fill="rgb(25,30,52)" font-family="Inter, Arial" font-size="19" font-weight="700" letter-spacing="-0.55">Задача</text>
+<svg x="931" y="152" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-x" aria-hidden="true" color="rgb(25, 30, 52)"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg>
+<rect x="485" y="196" width="83.375" height="24.5" rx="7" opacity="1" fill="rgb(255,242,220)" stroke="none"/>
+<text x="493" y="211.96" fill="rgb(172,93,7)" font-family="Inter, Arial" font-size="11" font-weight="600" letter-spacing="-0.2">На проверке</text>
+<text x="892.125" y="212.18" fill="rgb(87,76,218)" font-family="Inter, Arial" font-size="13" font-weight="600" letter-spacing="-0.2">Изменить</text>
+<text x="485" y="259.56" fill="rgb(25,30,52)" font-family="Inter, Arial" font-size="21" font-weight="700" letter-spacing="-0.6">Описать сценарий сдачи</text>
+<rect x="485" y="300" width="35" height="35" rx="17.5" opacity="1" fill="rgb(250,233,225)" stroke="none"/>
+<text x="493.78125" y="321.32" fill="rgb(180,88,46)" font-family="Inter, Arial" font-size="12" font-weight="700" letter-spacing="-0.2">АХ</text>
+<text x="530" y="322.54" fill="rgb(25,30,52)" font-family="Inter, Arial" font-size="14" font-weight="400" letter-spacing="-0.2">Анатолий Хорт</text>
+<text x="629.03125" y="322.54" fill="rgb(25,30,52)" font-family="Inter, Arial" font-size="14" font-weight="400" letter-spacing="-0.2">·</text>
+<text x="640.34375" y="322.54" fill="rgb(25,30,52)" font-family="Inter, Arial" font-size="14" font-weight="400" letter-spacing="-0.2">Высокий</text>
+<text x="698.953125" y="322.54" fill="rgb(25,30,52)" font-family="Inter, Arial" font-size="14" font-weight="400" letter-spacing="-0.2">приоритет</text>
+<text x="485" y="366.54" fill="rgb(105,113,138)" font-family="Inter, Arial" font-size="14" font-weight="400" letter-spacing="-0.2">Сложность ·</text>
+<text x="571.40625" y="366.54" fill="rgb(105,113,138)" font-family="Inter, Arial" font-size="14" font-weight="400" letter-spacing="-0.2">1</text>
+<text x="576.90625" y="366.54" fill="rgb(105,113,138)" font-family="Inter, Arial" font-size="14" font-weight="400" letter-spacing="-0.2">балл(а)</text>
+<text x="485" y="403.54" fill="rgb(105,113,138)" font-family="Inter, Arial" font-size="14" font-weight="400" letter-spacing="-0.2">Срок —</text>
+<text x="540.265625" y="403.54" fill="rgb(105,113,138)" font-family="Inter, Arial" font-size="14" font-weight="400" letter-spacing="-0.2">21.12.2026</text>
+<rect x="485" y="425" width="470" height="120" rx="12" opacity="1" fill="rgb(246,247,251)" stroke="none"/>
+<text x="497" y="452.54" fill="rgb(25,30,52)" font-family="Inter, Arial" font-size="14" font-weight="600" letter-spacing="-0.2">Результат на проверке</text>
+<text x="497" y="473.82" fill="rgb(105,113,138)" font-family="Inter, Arial" font-size="12" font-weight="400" letter-spacing="-0.2">Анатолий Хорт</text>
+<text x="497" y="500.54" fill="rgb(105,113,138)" font-family="Inter, Arial" font-size="14" font-weight="400" letter-spacing="-0.2">Сценарий готов. Создать задачу → прикрепить результат →</text>
+<text x="497" y="521.54" fill="rgb(105,113,138)" font-family="Inter, Arial" font-size="14" font-weight="400" letter-spacing="-0.2">отправить на проверку.</text>
+<text x="485" y="574.68" fill="rgb(25,30,52)" font-family="Inter, Arial" font-size="13" font-weight="600" letter-spacing="-0.2">Комментарий или результат</text>
+<rect x="485" y="586.5" width="470" height="85" rx="10" opacity="1" fill="rgb(255,255,255)" stroke="none"/>
+<rect x="485" y="586.5" width="470" height="85" rx="10" opacity="1" fill="none" stroke="rgb(223,225,234)"/>
+<text x="497" y="634.04" fill="rgb(25,30,52)" font-family="Inter, Arial" font-size="14" font-weight="400" letter-spacing="-0.2">Текст, ссылка или замечания</text>
+<text x="485" y="701.18" fill="rgb(25,30,52)" font-family="Inter, Arial" font-size="13" font-weight="600" letter-spacing="-0.2">Прикрепить файлы</text>
+<rect x="485" y="713" width="470" height="44" rx="10" opacity="1" fill="rgb(255,255,255)" stroke="none"/>
+<rect x="485" y="713" width="470" height="44" rx="10" opacity="1" fill="none" stroke="rgb(223,225,234)"/>
+<text x="497" y="740.04" fill="rgb(25,30,52)" font-family="Inter, Arial" font-size="14" font-weight="400" letter-spacing="-0.2">Выберите файлы</text>
+<rect x="485" y="773" width="151.796875" height="43" rx="10" opacity="1" fill="rgb(255,255,255)" stroke="none"/>
+<rect x="485" y="773" width="151.796875" height="43" rx="10" opacity="1" fill="none" stroke="rgb(223,225,234)"/>
+<text x="502" y="799.54" fill="rgb(25,30,52)" font-family="Inter, Arial" font-size="14" font-weight="600" letter-spacing="-0.2">Комментировать</text>
+<rect x="646.796875" y="773" width="127.84375" height="43" rx="10" opacity="1" fill="rgb(255,255,255)" stroke="none"/>
+<rect x="646.796875" y="773" width="127.84375" height="43" rx="10" opacity="1" fill="none" stroke="rgb(223,225,234)"/>
+<text x="663.796875" y="799.54" fill="rgb(25,30,52)" font-family="Inter, Arial" font-size="14" font-weight="600" letter-spacing="-0.2">На доработку</text>
+<rect x="784.640625" y="773.5" width="89.8125" height="42" rx="10" opacity="1" fill="rgb(87,76,218)" stroke="none"/>
+<text x="800.640625" y="799.54" fill="rgb(255,255,255)" font-family="Inter, Arial" font-size="14" font-weight="600" letter-spacing="-0.2">Принять</text>
+<svg x="653.34375" y="844" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-trash lucide-trash-2" aria-hidden="true" color="rgb(188, 52, 74)"><path d="M10 11v6"></path><path d="M14 11v6"></path><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"></path><path d="M3 6h18"></path><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>
+<text x="679.34375" y="858.04" fill="rgb(188,52,74)" font-family="Inter, Arial" font-size="14" font-weight="600" letter-spacing="-0.2">Удалить задачу</text>
+</svg>

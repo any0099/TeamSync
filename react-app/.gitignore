@@ -1,3 +1,8 @@
 node_modules
 dist
 .vscode
+.classroom.json
+.classroom.tmp
+activity-*.json
+
+.classroom-files/
