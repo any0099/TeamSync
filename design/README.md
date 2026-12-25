@@ -1,12 +1,18 @@
 # TeamSync · Макет интерфейса
 
-[Скачать интерактивный макет](https://github.com/any0099/TeamSync/raw/refs/heads/main/design/Prototype.html) · [Экраны в SVG](svg/) · [Снимки приложения](screenshots/) · [Пример отчёта](TeamSync-report-example.pdf)
+**[Скачать TeamSync.fig](https://github.com/any0099/TeamSync/raw/refs/heads/main/design/TeamSync.fig)** · 17 экранов · 179 переходов
+
+На главной странице Figma откройте **Drafts → Import** и выберите скачанный файл. Если открыт холст, сначала вернитесь к списку файлов. После импорта откройте TeamSync, выделите «01  Главная» и нажмите **▶ Present**.
+
+Файл собран локально с помощью OpenPencil. Состав экранов и переходов проверен независимым чтением через kiwi-schema. Импорт в редактор Figma пока не подтверждён.
+
+[Скачать макет для браузера](https://github.com/any0099/TeamSync/raw/refs/heads/main/design/Prototype.html) · [Экраны в SVG](svg/) · [Снимки приложения](screenshots/) · [Пример отчёта](TeamSync-report-example.pdf)
 
 Откройте скачанный Prototype.html в Chrome. Кнопка «Подсказки» показывает активные области. В макете 17 экранов и 179 зон перехода. Формы в нём показывают последовательность экранов. Для работы с данными откройте TeamSync.html в корне проекта.
 
 ![Главная](screenshots/landing.png)
 
-## Как собрать макет на сайте Figma
+## Запасной способ через Scripter
 
 1. Откройте пустой файл Design в браузере. Нужны права редактирования.
 2. Нажмите Shift + I и найдите в Plugins плагин [Scripter](https://www.figma.com/community/plugin/757836922707087381/scripter). Запустите его и создайте пустой скрипт.

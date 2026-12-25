@@ -9,7 +9,7 @@
 | Анатолий Хорт · [any0099](https://github.com/any0099) | Разработчик React | Структура приложения, состояние, логика доски и фильтров, обработка форм и результатов |
 | Владислав Медведев · [ExecuteCake](https://github.com/ExecuteCake) | UI/UX-дизайнер, вёрстка | Макеты в Figma, цвета и типографика, вёрстка карточек React, адаптация под телефон |
 
-[Макет и инструкция для Figma](design/) · [Скачать интерактивный прототип](https://github.com/any0099/TeamSync/raw/refs/heads/main/design/Prototype.html)
+[Скачать TeamSync.fig](https://github.com/any0099/TeamSync/raw/refs/heads/main/design/TeamSync.fig) · [Инструкция для Figma](design/) · [Скачать интерактивный прототип](https://github.com/any0099/TeamSync/raw/refs/heads/main/design/Prototype.html)
 
 Изменения интерфейса и логики участники проверяют друг у друга. Состав команды можно расширить. Задачи, проценты и оценки в стартовом наборе иллюстрируют работу приложения и не подтверждают фактический вклад.
 
