@@ -48,6 +48,11 @@ export function saveWorkspace(token, revision, data, operation) {
     encodeURIComponent(teamId) +
     '/tasks' +
     (method === 'POST' ? '' : '/' + encodeURIComponent(id))
+  if (operation.priority !== undefined) {
+    return request(path, {
+      method, token, body: { revision, data: { task: { priority: operation.priority } } },
+    })
+  }
   const payload =
     method === 'DELETE'
       ? {}

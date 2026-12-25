@@ -399,7 +399,13 @@ function Workspace({
           {page === 'tasks' && <MyTasks {...props} />}
           {page === 'board' && !project && <Projects {...props} />}
           {page === 'board' && project && (
-            <Board key={project.id} {...props} project={project} move={move} />
+            <Board key={project.id} {...props} project={project} move={move}
+              changePriority={(task, priority) =>
+                patch(
+                  { tasks: team.tasks.map((t) => t.id === task.id ? { ...t, priority } : t) },
+                  { method: 'PATCH', teamId: team.id, id: task.id, priority },
+                )
+              } />
           )}
           {page === 'sample' && (
             <div className="sample">

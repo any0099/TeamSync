@@ -7,7 +7,7 @@ import { Avatar, Add, Due, Dot } from '../components/Kit'
 
 const normalize = (text) => text.toLowerCase().replaceAll('ё', 'е')
 
-export default function Board({ project, team, go, show, move }) {
+export default function Board({ project, team, go, show, move, changePriority }) {
   const [owner, setOwner] = useState('')
   const [query, setQuery] = useState('')
   const [priority, setPriority] = useState('')
@@ -128,11 +128,19 @@ export default function Board({ project, team, go, show, move }) {
                   onDragStart={(e) => e.dataTransfer.setData('text/plain', t.id)}
                   key={t.id}
                 >
+                  <div className="between priorityRow">
+                    <button
+                      type="button"
+                      className={'priority p' + t.priority}
+                      title={'Сменить приоритет на «' + priorities[(t.priority + 1) % 3] + '»'}
+                      aria-label={'Изменить приоритет — ' + t.title + ', ' + priorities[t.priority]}
+                      onClick={() => changePriority(t, (t.priority + 1) % 3)}
+                    >
+                      {priorities[t.priority]} ↻
+                    </button>
+                    <GripVertical />
+                  </div>
                   <button onClick={() => show('details', t.id)}>
-                    <div className="between">
-                      <span className={'priority p' + t.priority}>{priorities[t.priority]}</span>
-                      <GripVertical />
-                    </div>
                     <strong>{t.title}</strong>
                     <div className="between">
                       <Due task={t} />

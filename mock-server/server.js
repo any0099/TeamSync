@@ -156,6 +156,7 @@ async function update(req, res) {
       const task = { ...prev, ...data?.task }
       if (!id || task.id !== id || typeof task.title !== 'string' || !task.title.trim())
         return fail(res, 400, 'Укажите название задачи.')
+      if (![0, 1, 2].includes(task.priority)) return fail(res, 400, 'Недопустимый приоритет задачи.')
       if (task.status !== 3) delete task.completed
       else task.completed ||= day()
       copy.tasks = add ? [task, ...team.tasks] : team.tasks.map((t) => (t.id === id ? task : t))

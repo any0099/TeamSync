@@ -586,6 +586,20 @@ progress::-moz-progress-bar {
   text-align: left;
   cursor: grab;
 }
+.ticket .priorityRow {
+  padding: 10px 14px 0;
+}
+.ticket button.priority {
+  cursor: pointer;
+  width: auto;
+  padding: 7px 10px;
+}
+.ticket button.priority:hover {
+  text-decoration: underline;
+}
+.ticket .priorityRow + button strong {
+  margin-top: 0;
+}
 .ticket strong {
   display: block;
   margin: 14px 0 20px;
