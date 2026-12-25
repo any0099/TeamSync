@@ -1,8 +1,16 @@
 # TeamSync · Макет и схема компонентов
 
-[Скачать TeamSync Present](https://github.com/any0099/TeamSync/raw/refs/heads/main/design/TeamSync-Present.zip) · [Инструкция](prototype/README.md)
+## Как открыть макет на сайте Figma
 
-Распакуйте ZIP и откройте Present.html для показа в браузере. В настольной Figma импортируйте плагин через manifest.json и запустите TeamSync Present на пустой странице. В legacy хранится старая статическая версия OpenPencil, с которой возникла ошибка импорта в Figma.
+1. [Скачайте TeamSync.fig](https://github.com/any0099/TeamSync/raw/refs/heads/main/design/TeamSync.fig).
+2. На главной странице [Figma](https://www.figma.com/files/) выберите Drafts → Import и укажите скачанный файл.
+3. Откройте макет, выделите фрейм «01  Обзор» и нажмите ▶ справа вверху. Попробуйте открыть «Проекты» → TeamSync → «Новая задача».
+
+Если импорт не проходит, [скачайте страницу копирования](https://github.com/any0099/TeamSync/raw/refs/heads/main/design/Copy-to-Figma.html), откройте её в Chrome и нажмите «Скопировать экраны для Figma». В веб-редакторе Figma щёлкните на пустом холсте Design, нажмите Ctrl + V и затем Shift + 1.
+
+Файл и данные для вставки подготовлены через OpenPencil. При повторном чтении проверены 14 фреймов и 166 переходов. Импорт в редактор Figma и воспроизведение переходов требуют проверки. В legacy лежит ранняя статическая версия.
+
+[Автономная демонстрация и плагин для настольной Figma](https://github.com/any0099/TeamSync/raw/refs/heads/main/design/TeamSync-Present.zip) · [Инструкция](prototype/README.md)
 
 ## Карта экранов приложения
 
