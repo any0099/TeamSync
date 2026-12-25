@@ -1,0 +1,15 @@
+{
+  "name": "TeamSync Present",
+  "id": "1577259631245318564",
+  "api": "1.0.0",
+  "main": "code.js",
+  "editorType": [
+    "figma"
+  ],
+  "documentAccess": "dynamic-page",
+  "networkAccess": {
+    "allowedDomains": [
+      "none"
+    ]
+  }
+}
