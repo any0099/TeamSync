@@ -2,7 +2,7 @@
 
 Веб-приложение для студенческих команд. Участники распределяют задачи, прикрепляют результаты и отправляют работы преподавателю. Преподаватель проверяет сдачи, оставляет отзывы и видит вклад каждого участника.
 
-[Макет Figma](https://github.com/any0099/TeamSync/raw/refs/heads/main/design/TeamSync.fig) · [Интерактивный прототип](https://github.com/any0099/TeamSync/raw/refs/heads/main/design/Prototype.html) · [Схема базы данных](database/TeamSync.png) · [Пример отчёта](design/TeamSync-report-example.pdf)
+[Макет Figma](https://github.com/any0099/TeamSync/raw/refs/heads/main/design/TeamSync.fig) · [Интерактивный прототип](https://github.com/any0099/TeamSync/raw/refs/heads/main/design/Prototype.html) · [Интерактивная схема БД](https://dbdiagram.io/d/TeamSync-6b2e893d555b7e4987769cd0) · [Схема в PNG](database/TeamSync.png) · [Пример отчёта](design/TeamSync-report-example.pdf)
 
 ![Главная страница TeamSync](design/screenshots/landing.png)
 
