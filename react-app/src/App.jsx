@@ -1,3 +1,14 @@
+import {
+  Link,
+  Routes,
+  Route,
+  Navigate,
+  useLocation,
+  useNavigate,
+  useParams,
+} from 'react-router-dom'
+import ProtectedRoute from './components/ProtectedRoute'
+import NotFound from './pages/NotFound'
 import { Session } from './lib/session'
 import Welcome from './pages/Welcome'
 import Shared from './pages/Shared'
@@ -63,15 +74,56 @@ const titles = {
   search: 'Поиск',
   remove: 'Удаление задачи',
 }
+const routes = {
+  ...Object.fromEntries(Object.keys(pages).map((page) => [page, '/' + page])),
+  board: '/projects/:projectId',
+  details: '/tasks/:taskId',
+  score: '/score/:projectId?',
+  git: '/git/:projectId?',
+  sample: '/sample',
+}
+function pathFor(page, id) {
+  if (page === 'board') return '/projects/' + encodeURIComponent(id)
+  return '/' + page + (id ? '/' + encodeURIComponent(id) : '')
+}
 export default function App() {
   const account = useAuthStore((s) => s.user)
   const logout = useAuthStore((s) => s.logout)
+  const navigate = useNavigate()
   if (document.body.dataset.classroom === 'yes') return <Shared Workspace={Workspace} />
-  if (!account) return <Welcome />
-  return <LocalApp account={account} exit={logout} />
+  const exit = () => {
+    logout()
+    navigate('/login', { replace: true })
+  }
+  return (
+    <Routes>
+      <Route
+        path="/"
+        element={account ? <Navigate replace to="/overview" /> : <Welcome mode="home" />}
+      />
+      <Route
+        path="/login"
+        element={account ? <Navigate replace to="/overview" /> : <Welcome mode="login" />}
+      />
+      <Route
+        path="/register"
+        element={account ? <Navigate replace to="/overview" /> : <Welcome mode="signup" />}
+      />
+      <Route element={<ProtectedRoute />}>
+        {Object.entries(routes).map(([route, path]) => (
+          <Route
+            key={route}
+            path={path}
+            element={<LocalApp account={account} exit={exit} route={route} />}
+          />
+        ))}
+      </Route>
+      <Route path="*" element={<NotFound />} />
+    </Routes>
+  )
 }
 
-function LocalApp({ account, exit }) {
+function LocalApp({ account, exit, route }) {
   const db = useWorkspaceStore((s) => s.db)
   const busy = useWorkspaceStore((s) => s.busy)
   const temporary = useWorkspaceStore((s) => s.temporary)
@@ -98,13 +150,14 @@ function LocalApp({ account, exit }) {
         </div>
       )}
       <div inert={busy}>
-        <Workspace exit={exit} />
+        <Workspace exit={exit} route={route} />
       </div>
     </Session.Provider>
   )
 }
 
 function Workspace({
+  route,
   teams: classTeams,
   school: classSchool,
   update: classUpdate,
@@ -126,20 +179,41 @@ function Workspace({
   const editTask = useWorkspaceStore((s) => s.editTask)
   const setStatus = useWorkspaceStore((s) => s.setStatus)
   const removeTask = useWorkspaceStore((s) => s.removeTask)
-  const team = teams.find((t) => t.id === teamId) || teams[0]
+  const navigate = useNavigate()
+  const location = useLocation()
+  const params = useParams()
+  const [localPage, setPage] = useState('overview')
+  const [localProject, setProjectId] = useState(null)
+  const linked = teams.find((t) =>
+    params.taskId
+      ? t.tasks.some((x) => x.id === params.taskId)
+      : t.projects.some((x) => x.id === params.projectId),
+  )
+  const team = linked || teams.find((t) => t.id === teamId) || teams[0]
   const user = team.users.find((u) => u.id === person) || team.users[0]
-  const [page, setPage] = useState('overview')
-  const [projectId, setProjectId] = useState(null)
+  const detail = team.tasks.find((t) => t.id === params.taskId)
+  const page = shared ? localPage : route === 'details' ? 'board' : route
+  const projectId = shared ? localProject : detail?.project || params.projectId
+  useEffect(() => {
+    if (linked && linked.id !== teamId) setTeamId(linked.id)
+  }, [linked, teamId, setTeamId])
   const [menu, setMenu] = useState(false)
-  const [modal, setModal] = useState({})
+  const [popup, setPopup] = useState({})
+  const modal =
+    popup.key === location.key ? popup : detail ? { kind: 'details', id: detail.id } : {}
+  function setModal(value) {
+    setPopup({ ...value, key: location.key })
+  }
   const [query, setQuery] = useState('')
   const project = team.projects.find((p) => p.id === projectId)
   const task = team.tasks.find((t) => t.id === modal.id)
   const kind = modal.kind
   const match = (value) => value.toLowerCase().includes(query.trim().toLowerCase())
   function go(next, id = null) {
-    setPage(next)
-    setProjectId(id)
+    if (shared) {
+      setPage(next)
+      setProjectId(id)
+    } else navigate(pathFor(next, id), { replace: route === 'details' })
     setMenu(false)
     setModal({})
     window.scrollTo(0, 0)
@@ -148,7 +222,11 @@ function Workspace({
     if (next === 'task' && !team.projects.length) next = 'project'
     setMenu(false)
     setQuery('')
-    setModal({ kind: next, id })
+    if (!shared && next === 'details') {
+      setPopup({})
+      navigate('/tasks/' + encodeURIComponent(id), { replace: route === 'details' })
+    } else if (!next && route === 'details') go('board', projectId)
+    else setModal({ kind: next, id })
   }
   function switchTeam(id) {
     setTeamId(id)
@@ -193,6 +271,8 @@ function Workspace({
     }
     change(t, status, stages[status])
   }
+  if (!shared && ((route === 'details' && !detail) || (params.projectId && !project)))
+    return <NotFound />
   const props = { team, user, show, go }
   const edu = {
     ...props,
@@ -223,16 +303,28 @@ function Workspace({
         <nav className="primaryNav">
           {Object.entries(pages)
             .filter(([id]) => !shared || id !== 'teacher')
-            .map(([id, [label, Icon]]) => (
-              <button
-                key={id}
-                aria-current={page === id ? 'page' : undefined}
-                onClick={() => go(id)}
-              >
-                <Icon />
-                {label}
-              </button>
-            ))}
+            .map(([id, [label, Icon]]) =>
+              shared ? (
+                <button
+                  key={id}
+                  onClick={() => go(id)}
+                  aria-current={page === id ? 'page' : undefined}
+                >
+                  <Icon />
+                  {label}
+                </button>
+              ) : (
+                <Link
+                  to={pathFor(id)}
+                  key={id}
+                  aria-current={page === id ? 'page' : undefined}
+                  onClick={() => setMenu(false)}
+                >
+                  <Icon />
+                  {label}
+                </Link>
+              ),
+            )}
         </nav>
         <div className="asideLabel between">
           Проекты
@@ -432,7 +524,7 @@ function Workspace({
               ))}
               {exit && (
                 <button className="outline" onClick={exit}>
-                  Выйти на главную
+                  Выйти
                 </button>
               )}
             </>

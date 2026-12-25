@@ -1,4 +1,5 @@
-import { useState } from 'react'
+import { useNavigate } from 'react-router-dom'
+import { Button } from '@consta/uikit/Button'
 import {
   ArrowRight,
   ArrowLeft,
@@ -53,8 +54,8 @@ function Preview() {
     </div>
   )
 }
-export default function Welcome() {
-  const [mode, set] = useState('home')
+export default function Welcome({ mode }) {
+  const navigate = useNavigate()
   const busy = useAuthStore((s) => s.loading)
   const error = useAuthStore((s) => s.error)
   const warn = useAuthStore((s) => s.clearError)
@@ -65,14 +66,15 @@ export default function Welcome() {
   function go(next) {
     if (!busy) {
       warn('')
-      set(next)
+      navigate({ home: '/', login: '/login', signup: '/register' }[next])
       window.scrollTo(0, 0)
     }
   }
   async function submit(e) {
     e.preventDefault()
     if (busy) return
-    await signIn(new FormData(e.currentTarget), register)
+    if (await signIn(new FormData(e.currentTarget), register))
+      navigate('/overview', { replace: true })
   }
   return (
     <div className="welcome">
@@ -183,9 +185,12 @@ export default function Welcome() {
               />
             </label>
             {error && <p role="alert">{error}</p>}
-            <button disabled={busy} className="guestPrimary">
-              {busy ? 'Подождите…' : register ? 'Создать аккаунт' : 'Войти'}
-            </button>
+            <Button
+              className="guestPrimary"
+              type="submit"
+              disabled={busy}
+              label={busy ? 'Подождите…' : register ? 'Создать аккаунт' : 'Войти'}
+            />
             <div>
               {register ? 'Уже есть аккаунт?' : 'Нет аккаунта?'}{' '}
               <button

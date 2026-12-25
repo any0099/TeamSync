@@ -149,3 +149,22 @@ Workspace
 - Компоненты и страницы именуются в PascalCase, функции и переменные — в camelCase, хуки начинаются с use. Файлы хранилищ оканчиваются на Store.js. В `src/services` размещаются функции запросов, в `src/data` — тестовые данные.
 
 [Часть А · Трекер задач](https://github.com/any0099/TeamSync/tree/lab7-sample) · [Код хранилища](https://github.com/any0099/TeamSync/blob/lab7-sample/react-app/src/store/tasksStore.js) · [Снимок компонента](https://github.com/any0099/TeamSync/blob/lab7-sample/evidence/07-store.png)
+
+## Маршруты и интерфейс · №8
+
+| Адрес | Экран | Нужен вход |
+| --- | --- | --- |
+| `/` | Главная, после входа — обзор | Нет |
+| `/login`, `/register` | Вход и регистрация | Нет |
+| `/overview`, `/projects` | Обзор и список проектов | Да |
+| `/projects/:projectId` | Доска проекта | Да |
+| `/tasks`, `/tasks/:taskId` | Мои задачи и карточка с историей | Да |
+| `/people`, `/files` | Участники и вложения | Да |
+| `/study`, `/teacher` | Задания и кабинет преподавателя | Да |
+| `/score/:projectId?`, `/git/:projectId?` | Вклад и активность GitHub, проект можно выбрать на странице | Да |
+| `/recruiting`, `/sample` | Поиск команды и учебный трекер №6 | Да |
+| `*` | Страница 404 со ссылкой на главную | Нет |
+
+React Router перенаправляет гостей с закрытых страниц на форму входа. При запуске через файл перед путём добавляется `#`. В интерфейсе используются тема, карточки, кнопки и метки Consta. Раскладка доски и цвета приоритетов соответствуют макету TeamSync.
+
+[Часть А · Маршрутизация](https://github.com/any0099/TeamSync/tree/lab8-sample) · [Страница 404](https://github.com/any0099/TeamSync/blob/lab8-sample/evidence/08-404.png)
