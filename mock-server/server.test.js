@@ -59,7 +59,7 @@ test(
     const team = state.data.teams[0]
     assert.equal(team.tasks.length, 1)
     assert.equal(team.projects.length, 1)
-    assert.deepEqual([team.tasks[0].owner, ...team.tasks[0].helpers].sort(), ['a', 'b'])
+    assert.deepEqual([team.tasks[0].owner, team.tasks[0].reviewer].sort(), ['a', 'b'])
     for (const invalid of [
       { name: '   ' },
       { due: '123231-01-01' },
@@ -99,6 +99,7 @@ test(
       await api(edit, 'PATCH', { revision: created.revision, data: { task: patch } }, 400)
     }
     assert.equal((await api('/state')).revision, created.revision)
+    token = await login('demo')
     const file = new File(['Test file'], 'проект.txt', { type: 'text/plain' })
     const files = [{ id: 'one', task: task.id, project: task.project, by: task.owner, file }]
     const changed = await api(
@@ -151,7 +152,7 @@ test(
     assert.equal(shared.data.teams.length, 1)
     assert.equal(shared.data.teams[0].users.at(-1).id, shared.guest)
     assert.equal(shared.data.teams[0].users.at(-1).name, account.name)
-    assert.equal(shared.data.school.jobs.length, 0)
+    assert.equal(shared.data.school.jobs.length, 1)
     assert.ok(!shared.grants)
     await api('/teams/private/tasks', 'GET', null, 404)
     await api('/teams/devpoint/invitations', 'POST', null, 403)
@@ -161,7 +162,7 @@ test(
     await api('/state', 'PUT', denied, 403)
     const saved = await api(path + '/t2', 'PATCH', {
       revision: shared.revision,
-      data: { task: { status: 1 } },
+      data: { task: { priority: 1 } },
     })
     assert.equal(saved.data.teams.length, 1)
     await api('/switch', 'POST', { person: null }, 204)
@@ -169,7 +170,7 @@ test(
     token = demoToken
     const assigned = await api('/state')
     assert.equal(assigned.data.teams.length, 2)
-    assert.equal(assigned.data.teams[0].tasks[0].status, 1)
+    assert.equal(assigned.data.teams[0].tasks[0].priority, 1)
     assigned.data.teams[0].tasks[0].helpers.push(shared.guest)
     await api('/state', 'PUT', assigned)
     await stop()

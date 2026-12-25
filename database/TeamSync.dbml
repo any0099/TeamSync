@@ -59,12 +59,31 @@ Table projects [headercolor: #6356b9] {
   github_snapshot jsonb
 }
 
+Table project_members [headercolor: #6356b9] {
+  id bigint [pk, increment]
+  project_id bigint [not null, ref: > projects.id]
+  member_id bigint [not null, ref: > team_members.id]
+  indexes {
+    (project_id, member_id) [unique]
+  }
+}
+
+Table project_messages [headercolor: #6356b9] {
+  id bigint [pk, increment]
+  project_id bigint [not null, ref: > projects.id]
+  author_id bigint [not null, ref: > team_members.id]
+  task_id bigint [ref: > tasks.id]
+  body text [not null]
+  sent_at timestamptz [not null, default: `now()`]
+}
+
 Table tasks [headercolor: #6356b9] {
   id bigint [pk, increment]
   project_id bigint [not null, ref: > projects.id]
   title varchar(100) [not null]
   description text
   status smallint [not null, default: 0, note: '0 — в планах, 1 — в работе, 2 — на проверке, 3 — готово']
+  reviewer_id bigint [ref: > team_members.id, note: 'Проверяющий не участвует в выполнении задачи']
   priority smallint [not null, default: 1, note: '0 — низкий, 1 — средний, 2 — высокий']
   due_date date
   completed_on date

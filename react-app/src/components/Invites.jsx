@@ -6,7 +6,7 @@ import { useWorkspaceStore } from '../store/workspaceStore'
 import { invitation, inviteMember, memberships, switchSpace } from '../services/api'
 import Welcome from '../pages/Welcome'
 
-export function Invite({ team }) {
+export function Invite({ team, project, teacher = false, person }) {
   const token = useWorkspaceStore((s) => s.account?.token)
   const [code, setCode] = useState('')
   const [busy, setBusy] = useState(false)
@@ -40,7 +40,7 @@ export function Invite({ team }) {
         await invitation(token, 'cancel', code)
         setCode('')
       } else {
-        const result = await inviteMember(token, team.id)
+        const result = await inviteMember(token, team.id, { project, teacher, person })
         setCode(result.code)
       }
     } catch (e) {
@@ -68,13 +68,21 @@ export function Invite({ team }) {
       {!code ? (
         <button type="button" className="plain inline" disabled={busy} onClick={change}>
           <Link2 />
-          Пригласить по ссылке
+          {teacher
+            ? 'Пригласить преподавателя'
+            : person
+              ? 'Подключить аккаунт по ссылке'
+              : 'Пригласить по ссылке'}
         </button>
       ) : (
         <>
           <small>
-            Доступ ко всем проектам команды «{team.name}». Ссылка для одного человека действует
-            сутки или до остановки сервера.
+            {teacher
+              ? 'Доступ к проектам команды, выдаче заданий и оценке работ.'
+              : person
+                ? 'Отправьте ссылку только владельцу этого профиля. Ему будут доступны задачи и файлы команды.'
+                : 'Доступ ко всем проектам команды «' + team.name + '».'}{' '}
+            Ссылка для одного человека действует сутки или до остановки сервера.
           </small>
           {local && (
             <small>
@@ -116,6 +124,7 @@ export function Join() {
   const user = useAuthStore((s) => s.user)
   const logout = useAuthStore((s) => s.logout)
   const [mode, setMode] = useState('signup')
+  const [teacher, setTeacher] = useState(false)
   const [name, setName] = useState('')
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
@@ -126,7 +135,10 @@ export function Join() {
     if (user?.remote)
       invitation(user.token, 'preview', code)
         .then((result) => {
-          if (live) setName(result.name)
+          if (live) {
+            setName(result.name)
+            setTeacher(result.teacher)
+          }
         })
         .catch((e) => {
           if (live) setError(e.message)
@@ -154,8 +166,10 @@ export function Join() {
           <h1>{name || 'Приглашение в команду'}</h1>
           {user.remote ? (
             <p>
-              Вы вошли как {user.name}. После вступления вы сможете работать над общими задачами и
-              файлами.
+              Вы вошли как {user.name}.{' '}
+              {teacher
+                ? 'Вас приглашают проверять работы команды как преподавателя.'
+                : 'Вы сможете работать над общими задачами и файлами.'}
             </p>
           ) : (
             <p>Для участия войдите в аккаунт на сервере TeamSync.</p>
@@ -163,7 +177,7 @@ export function Join() {
           {error && <p role="alert">{error}</p>}
           {name && (
             <button className="guestPrimary" type="submit" disabled={busy}>
-              Вступить в команду
+              {teacher ? 'Открыть кабинет преподавателя' : 'Вступить в команду'}
             </button>
           )}
           <button

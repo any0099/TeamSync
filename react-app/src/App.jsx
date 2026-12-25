@@ -1,3 +1,5 @@
+import { Library, ReviewQueue } from './pages/ProjectHub'
+import { projectUsers, withoutProject } from './lib/project'
 import { Invite, JoinedTeams, Join } from './components/Invites'
 import {
   Link,
@@ -57,7 +59,7 @@ const pages = {
   tasks: ['Мои задачи', ListChecks],
   people: ['Участники', Users],
   files: ['Файлы', Files],
-  study: ['Задания', BookOpen],
+  study: ['Сдача работ', BookOpen],
   score: ['Вклад и отчёт', BarChart3],
   recruiting: ['Поиск команды', UserRoundSearch],
   git: ['GitHub', GitBranch],
@@ -69,11 +71,12 @@ const titles = {
   project: 'Новый проект',
   task: 'Новая задача',
   details: 'Задача',
-  profile: 'Выбор профиля',
+  profile: 'Профиль',
   teams: 'Команды',
   files: 'Загрузить файлы',
   search: 'Поиск',
   remove: 'Удаление задачи',
+  removeProject: 'Удаление проекта',
 }
 const routes = {
   ...Object.fromEntries(Object.keys(pages).map((page) => [page, '/' + page])),
@@ -182,6 +185,9 @@ function Workspace({
   const remote = useWorkspaceStore((s) => s.account?.remote)
   const guest = useWorkspaceStore((s) => s.guest)
   const refreshMembers = useWorkspaceStore((s) => s.refreshMembers)
+  const connected = useWorkspaceStore((s) => s.connected)
+  const teacherMode = useWorkspaceStore((s) => s.teacher)
+  const account = useWorkspaceStore((s) => s.account)
   const canInvite = remote && !shared && !guest
   const localUpdate = useWorkspaceStore((s) => s.update)
   const teams = shared ? classTeams : db.teams
@@ -208,7 +214,8 @@ function Workspace({
       : t.projects.some((x) => x.id === params.projectId),
   )
   const team = linked || teams.find((t) => t.id === teamId) || teams[0]
-  const user = team.users.find((u) => u.id === person) || team.users[0]
+  const user =
+    team.users.find((u) => u.id === (remote ? guest || account?.person : person)) || team.users[0]
   const detail = team.tasks.find((t) => t.id === params.taskId)
   const page = shared ? localPage : route === 'details' ? 'board' : route
   const projectId = shared ? localProject : detail?.project || params.projectId
@@ -227,9 +234,13 @@ function Workspace({
   const task = team.tasks.find((t) => t.id === modal.id)
   const kind = modal.kind
   useEffect(() => {
-    if (!canInvite || (page !== 'people' && kind !== 'task')) return
+    if (!remote || shared) return
     const refresh = () => {
-      if (!document.hidden) refreshMembers().catch(() => {})
+      if (!document.hidden)
+        refreshMembers(
+          !document.querySelector('dialog[open]') &&
+            !['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement?.tagName),
+        ).catch(() => {})
     }
     refresh()
     const timer = setInterval(refresh, 4000)
@@ -238,7 +249,7 @@ function Workspace({
       clearInterval(timer)
       window.removeEventListener('focus', refresh)
     }
-  }, [canInvite, page, kind, refreshMembers])
+  }, [remote, shared, page, kind, refreshMembers])
   const match = (value) => value.toLowerCase().includes(query.trim().toLowerCase())
   function go(next, id = null) {
     if (shared) {
@@ -250,7 +261,8 @@ function Workspace({
     window.scrollTo(0, 0)
   }
   function show(next, id) {
-    if (next === 'task' && !team.projects.length) next = 'project'
+    if (next === 'task' && !team.projects.some((p) => projectUsers(team, p.id).includes(user)))
+      next = 'project'
     setMenu(false)
     setQuery('')
     if (!shared && next === 'details') {
@@ -287,6 +299,7 @@ function Workspace({
         project,
         task,
         entry,
+        created: new Date().toISOString(),
       })),
       ...team.files,
     ]
@@ -296,7 +309,14 @@ function Workspace({
     if (await setStatus(taskContext, t, status, action, text, files)) show()
   }
   function move(t, status) {
-    if (status === 2 || status === 3 || t.status === 2 || (t.status === 3 && status !== 1)) {
+    if (
+      !authors(t).includes(user.id) ||
+      t.status >= 2 ||
+      status === 2 ||
+      status === 3 ||
+      t.status === 2 ||
+      (t.status === 3 && status !== 1)
+    ) {
       show('details', t.id)
       return
     }
@@ -304,13 +324,14 @@ function Workspace({
   }
   if (
     !shared &&
-    kind !== 'remove' &&
+    !['remove', 'removeProject'].includes(kind) &&
     ((route === 'details' && !detail) || (params.projectId && !project))
   )
     return <NotFound />
-  const restricted = (id) => guest && ['study', 'teacher', 'recruiting'].includes(id)
+  const restricted = (id) =>
+    (guest && id === 'recruiting') || (remote && !teacherMode && id === 'teacher')
   if (restricted(page)) return <Navigate to="/overview" replace />
-  const props = { team, user, show, go }
+  const props = { team, user, show, go, canInvite, guest, remote, connected: connected[team.id] }
   const edu = {
     ...props,
     shared,
@@ -319,6 +340,29 @@ function Workspace({
     school,
     saveSchool: (values, list = teams) => update(list, { ...school, ...values }),
   }
+  if (teacherMode && remote)
+    return (
+      <main className="teacherShell">
+        <div className="between wrap">
+          <h2>TeamSync · {team.name}</h2>
+          <div className="inline wrap">
+            <span>{account.name}</span>
+            <button className="outline" onClick={() => show('teams')}>
+              Команды
+            </button>
+            <button className="plain" onClick={exit}>
+              Выйти
+            </button>
+          </div>
+        </div>
+        <Classroom {...edu} teacher />
+        {kind === 'teams' && (
+          <Modal title="Команды" close={() => show()}>
+            <JoinedTeams guest={guest} />
+          </Modal>
+        )}
+      </main>
+    )
   return (
     <div className="layout">
       {menu && (
@@ -407,12 +451,17 @@ function Workspace({
             <Search />
             Поиск
           </button>
-          <button aria-label="Выбрать профиль" onClick={() => show('profile')}>
+          <button aria-label="Открыть профиль" onClick={() => show('profile')}>
             <Avatar user={user} />
           </button>
         </header>
         <main className="content" key={team.id + user.id}>
-          {page === 'overview' && <Overview {...props} />}
+          {page === 'overview' && (
+            <>
+              <ReviewQueue {...props} />
+              <Overview {...props} />
+            </>
+          )}
           {(page === 'study' || page === 'teacher') && (
             <Classroom key={page} {...edu} teacher={page === 'teacher'} />
           )}
@@ -420,12 +469,17 @@ function Workspace({
           {page === 'recruiting' && <Recruit {...edu} />}
           {page === 'git' && <GitPanel {...edu} selected={projectId} />}
           {page === 'projects' && <Projects {...props} />}
-          {page === 'tasks' && <MyTasks {...props} />}
+          {page === 'tasks' && (
+            <>
+              <ReviewQueue {...props} />
+              <MyTasks {...props} />
+            </>
+          )}
           {page === 'board' && !project && <Projects {...props} />}
           {page === 'board' && project && (
             <Board
               key={project.id}
-              {...props}
+              {...edu}
               project={project}
               move={move}
               changePriority={(task, priority) =>
@@ -465,7 +519,9 @@ function Workspace({
                       <strong>{u.name}</strong>{' '}
                       {u.github && <span className="handle">@{u.github}</span>}
                       <small>
-                        {u.role} · Открытых задач{' '}
+                        {u.role}{' '}
+                        {canInvite && !connected[team.id]?.includes(u.id) && '· Нет аккаунта'} ·
+                        Открытых задач{' '}
                         {
                           team.tasks.filter((t) => authors(t).includes(u.id) && t.status !== 3)
                             .length
@@ -478,42 +534,7 @@ function Workspace({
               </div>
             </>
           )}
-          {page === 'files' && (
-            <>
-              <div className="between heading">
-                <h1>Файлы</h1>
-                <Add onClick={() => show(team.projects.length ? 'files' : 'project')}>
-                  {team.projects.length ? 'Загрузить' : 'Новый проект'}
-                </Add>
-              </div>
-              <div className="card list">
-                {!team.files.length && (
-                  <p className="empty">Здесь появятся файлы проектов и результаты задач.</p>
-                )}
-                {team.files.map((f) => (
-                  <div className="fileRow" key={f.id}>
-                    <Attachment item={f} />
-                    <small>
-                      {team.projects.find((p) => p.id === f.project)?.name} ·{' '}
-                      {team.users.find((u) => u.id === f.by)?.name}
-                    </small>
-                    {f.task && (
-                      <button className="plain" onClick={() => show('details', f.task)}>
-                        К задаче
-                      </button>
-                    )}
-                  </div>
-                ))}
-              </div>
-              <p className="note">
-                {shared
-                  ? 'Общие файлы группы практикума.'
-                  : remote
-                    ? 'Вложения хранятся на сервере TeamSync.'
-                    : 'Файлы доступны только в этом браузере на этом устройстве.'}
-              </p>
-            </>
-          )}
+          {page === 'files' && <Library {...edu} />}
         </main>
       </div>
       {kind && (
@@ -568,11 +589,11 @@ function Workspace({
                   : shared
                     ? 'Выберите участника команды.'
                     : remote
-                      ? 'Выберите участника команды.'
+                      ? 'Ваш профиль в команде'
                       : 'Локальные профили для демонстрации работы команды.'}
               </p>
               {team.users
-                .filter((u) => !guest || u.id === guest)
+                .filter((u) => !remote || u.id === user.id)
                 .map((u) => (
                   <button
                     key={u.id}
@@ -607,29 +628,85 @@ function Workspace({
             />
           )}
           {kind === 'person' && (
-            <PersonForm
-              member={team.users.find((u) => u.id === modal.id)}
-              submit={async (data) => {
-                if (
-                  await patch({
-                    users: modal.id ? put('users', data) : [...team.users, data],
-                  })
-                )
-                  show()
-              }}
-            />
+            <>
+              {canInvite && modal.id && !connected[team.id]?.includes(modal.id) && (
+                <div className="invitePanel">
+                  <Invite team={team} person={modal.id} />
+                </div>
+              )}
+              {canInvite && !modal.id && (
+                <p className="note">
+                  Здесь можно завести профиль вручную. Чтобы участник смог войти, откройте его
+                  профиль после сохранения и отправьте ссылку для подключения.
+                </p>
+              )}
+              <PersonForm
+                member={team.users.find((u) => u.id === modal.id)}
+                submit={async (data) => {
+                  if (
+                    await patch({
+                      users: modal.id ? put('users', data) : [...team.users, data],
+                    })
+                  )
+                    show()
+                }}
+              />
+            </>
+          )}
+          {kind === 'removeProject' && project && (
+            <>
+              <h3>{project.name}</h3>
+              <p>
+                Будут удалены задачи ({team.tasks.filter((t) => t.project === project.id).length}),
+                файлы ({team.files.filter((f) => f.project === project.id).length}), обсуждение и
+                связанные сдачи (
+                {school.jobs
+                  .flatMap((j) => j.targets)
+                  .filter((x) => x.team === team.id && x.project === project.id)
+                  .reduce((a, x) => a + x.versions.length, 0)}
+                ), включая оценки. Участники останутся в команде.
+              </p>
+              <form
+                onSubmit={async (e) => {
+                  e.preventDefault()
+                  if (e.currentTarget.elements.confirm.value !== project.name) return
+                  const next = withoutProject(teams, school, team, project.id)
+                  if (await update(next.teams, next.school)) go('projects')
+                }}
+              >
+                <label>
+                  Для удаления введите название проекта
+                  <input
+                    name="confirm"
+                    required
+                    autoComplete="off"
+                    onInput={(e) =>
+                      e.target.setCustomValidity(
+                        e.target.value === project.name ? '' : 'Название не совпадает',
+                      )
+                    }
+                  />
+                </label>
+                <div className="inline">
+                  <button type="button" className="outline" onClick={() => show()}>
+                    Отмена
+                  </button>
+                  <button className="danger">Удалить навсегда</button>
+                </div>
+              </form>
+            </>
           )}
           {kind === 'project' && (
             <ProjectForm
               project={team.projects.find((p) => p.id === modal.id)}
               submit={async (p) => {
+                if (!modal.id) p.members = team.users.map((u) => u.id)
                 if (await patch({ projects: put('projects', p) })) go('board', p.id)
               }}
             />
           )}
           {kind === 'task' && (
             <TaskForm
-              canInvite={canInvite}
               {...props}
               task={task}
               project={projectId || team.projects[0].id}
@@ -642,8 +719,10 @@ function Workspace({
           {kind === 'files' && (
             <FileForm
               team={team}
-              submit={async (id, files) => {
-                if (await patch({ files: attach(files, id) })) show()
+              user={user}
+              initial={modal.id}
+              submit={async (id, files, related) => {
+                if (await patch({ files: attach(files, id, related || undefined) })) show()
               }}
             />
           )}

@@ -26,7 +26,7 @@ export function initialSchool(teams) {
       {
         id: 'course1',
         name: 'Разработка интерфейса прикладных решений',
-        teacher: 'Преподаватель · демо',
+        teacher: 'Преподаватель курса',
       },
     ],
     jobs: project

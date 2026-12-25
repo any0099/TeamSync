@@ -57,6 +57,21 @@ export function valid(data) {
         t.projects.every(
           (p) =>
             named(p) &&
+            (p.messages === undefined ||
+              (list(p.messages) &&
+                p.messages.every(
+                  (m) =>
+                    text(m.body, 2000) &&
+                    t.users.some((u) => u.id === m.by) &&
+                    typeof m.time === 'string' &&
+                    Number.isFinite(Date.parse(m.time)) &&
+                    typeof m.task === 'string',
+                ))) &&
+            (p.members === undefined ||
+              (Array.isArray(p.members) &&
+                p.members.length > 0 &&
+                new Set(p.members).size === p.members.length &&
+                p.members.every((id) => t.users.some((u) => u.id === id)))) &&
             validDate(p.due) &&
             description(p.description) &&
             Number.isInteger(p.color) &&
@@ -82,6 +97,17 @@ export function valid(data) {
             validDate(task.completed) &&
             description(task.description) &&
             helpers(t, task) &&
+            (task.reviewer === undefined ||
+              task.reviewer === '' ||
+              (t.users.some((u) => u.id === task.reviewer) &&
+                task.owner !== task.reviewer &&
+                !task.helpers?.includes(task.reviewer))) &&
+            [task.owner, ...(task.helpers || []), ...(task.reviewer ? [task.reviewer] : [])].every(
+              (id) => {
+                const members = t.projects.find((p) => p.id === task.project)?.members
+                return !members || members.includes(id)
+              },
+            ) &&
             [0, 1, 2].includes(task.priority),
         ) &&
         list(t.files) &&
@@ -127,6 +153,7 @@ export function valid(data) {
         school.courses.some((c) => c.id === j.course) &&
         Array.isArray(j.targets) &&
         j.targets.length &&
+        new Set(j.targets.map((x) => x.team)).size === j.targets.length &&
         j.targets.every(
           (x) =>
             teams.some((t) => t.id === x.team && t.projects.some((p) => p.id === x.project)) &&

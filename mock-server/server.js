@@ -1,4 +1,5 @@
-import { invitations, mergeTeam, view } from './invitations.js'
+import { allowed } from './policy.js'
+import { invitations, mergeTeam, view, accessibleFiles } from './invitations.js'
 import express from 'express'
 import { randomBytes, scrypt, timingSafeEqual } from 'node:crypto'
 import { promisify } from 'node:util'
@@ -110,7 +111,7 @@ app.get('/state', (req, res) => res.json(view(req)))
 app.get('/teams', (req, res) => res.json(view(req).data.teams))
 app.get('/school', (req, res) => res.json(view(req).data.school))
 app.get('/files/:id', (req, res) => {
-  if (req.grant && !view(req).data.teams[0].files.some((f) => f.file.__blob === req.params.id))
+  if (req.grant && !accessibleFiles(view(req).data).has(req.params.id))
     return fail(res, 404, 'Вложение не найдено.')
   const file = req.space.storage.lookup(req.params.id)
   if (!file) return fail(res, 404, 'Вложение не найдено.')
@@ -197,6 +198,9 @@ async function update(req, res) {
     next.teams.some((t) => Array.isArray(t?.projects) && t.projects.some((p) => !validDate(p?.due)))
   )
     return fail(res, 400, 'Проверьте дату завершения проекта. Допустимы годы с 2000 по 2100.')
+  if (!valid(next)) return fail(res, 400, 'Проверьте поля и связи объектов.')
+  if (!allowed(req, old.data, next))
+    return fail(res, 403, 'У вас нет прав на это действие. Проверьте исполнителя и проверяющего.')
   if (req.grant) {
     next = mergeTeam(req, next, uploads)
     if (!next) return fail(res, 403, 'Можно менять только проекты своей команды.')

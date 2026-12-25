@@ -10,37 +10,90 @@ const scope = (user) => user.scope || 'demo'
 const principal = (user) => user.scope || user.login
 
 // Only expose the selected team. The owner's other teams, school and grants stay private.
-const emptySchool = {
-  courses: [{ id: 'course1', name: 'Проект', teacher: 'Преподаватель' }],
-  jobs: [],
-  posts: [],
+export function accessibleFiles(data) {
+  const ids = new Set(data.teams.flatMap((t) => t.files.map((f) => f.file.__blob)))
+  for (const j of data.school.jobs)
+    for (const t of j.targets)
+      for (const v of t.versions) for (const f of v.files) ids.add(f.__blob)
+  return ids
+}
+function connected(record, team, key) {
+  return [
+    team.users[0].id,
+    ...(key === 'demo' ? ['a', 'b'] : []),
+    ...(record.grants || []).filter((g) => g.team === team.id && !g.teacher).map((g) => g.person),
+  ]
 }
 export function view(req) {
   const { revision, data } = req.space.record
-  if (!req.grant) return { revision, data }
+  if (!req.grant)
+    return {
+      revision,
+      data,
+      connected: Object.fromEntries(
+        data.teams.map((t) => [t.id, connected(req.space.record, t, scope(req.session.user))]),
+      ),
+    }
   const teams = data.teams.filter((t) => t.id === req.grant.team)
-  return { revision, data: { teams, school: emptySchool }, guest: req.grant.person }
+  const jobs = data.school.jobs
+    .map((j) => ({ ...j, targets: j.targets.filter((x) => x.team === req.grant.team) }))
+    .filter((j) => j.targets.length)
+  const courses = data.school.courses.filter(
+    (c) => jobs.some((j) => j.course === c.id) || c.team === req.grant.team,
+  )
+  if (!courses.length)
+    courses.push({
+      id: 'default-' + req.grant.team,
+      name: 'Проектная работа',
+      teacher: 'Преподаватель',
+      team: req.grant.team,
+    })
+  return {
+    revision,
+    data: { teams, school: { courses, jobs, posts: [] } },
+    guest: req.grant.person,
+    teacher: !!req.grant.teacher,
+  }
 }
-
 export function mergeTeam(req, next, uploads) {
   const { data } = req.space.record
-  const team = next?.teams?.[0]
-  const current = view(req).data.teams[0]
+  const team = next.teams[0]
+  const visible = view(req).data
+  const current = visible.teams[0]
   if (
-    next?.teams?.length !== 1 ||
-    team?.id !== current.id ||
+    next.teams.length !== 1 ||
+    team.id !== current.id ||
     !isDeepStrictEqual(team.users, current.users) ||
     team.name !== current.name ||
-    !isDeepStrictEqual(next.school, emptySchool)
+    next.school.posts.length
   )
     return
-  const visible = new Set(current.files.map((f) => f.file.__blob))
-  if (
-    !Array.isArray(team.files) ||
-    team.files.some((f) => !visible.has(f?.file?.__blob) && !uploads.has(f?.file?.__blob))
-  )
-    return
-  return { ...data, teams: data.teams.map((t) => (t.id === team.id ? team : t)) }
+  const files = accessibleFiles(visible)
+  for (const id of accessibleFiles(next)) if (!files.has(id) && !uploads.has(id)) return
+  const courses = [...data.school.courses]
+  for (const course of next.school.courses) {
+    const prior = courses.find((c) => c.id === course.id)
+    if (prior && !isDeepStrictEqual(prior, course)) return
+    if (!prior && (next.school.jobs.some((j) => j.course === course.id) || req.grant.teacher))
+      courses.unshift({ ...course, team: team.id })
+  }
+  const jobs = [...data.school.jobs]
+  for (const job of next.school.jobs) {
+    const index = jobs.findIndex((j) => j.id === job.id)
+    if (index === -1) jobs.unshift(job)
+    else {
+      const before = jobs[index]
+      if (!before.targets.some((x) => x.team === team.id)) return
+      jobs[index] = {
+        ...before,
+        targets: before.targets.map((x) => (x.team === team.id ? job.targets[0] : x)),
+      }
+    }
+  }
+  return {
+    school: { ...data.school, courses, jobs },
+    teams: data.teams.map((t) => (t.id === team.id ? team : t)),
+  }
 }
 
 export function invitations(app, root, workspace) {
@@ -60,11 +113,17 @@ export function invitations(app, root, workspace) {
     grants.filter(
       (g) =>
         g.account === principal(req.session.user) &&
-        findTeam(g)?.users.some((u) => u.id === g.person),
+        findTeam(g) &&
+        (g.teacher || findTeam(g).users.some((u) => u.id === g.person)),
     )
   const json = express.json({ limit: '2kb' })
   app.get('/memberships', (req, res) => {
-    res.json(mine(req).map((g) => ({ id: g.person, name: findTeam(g).name })))
+    res.json(
+      mine(req).map((g) => ({
+        id: g.person,
+        name: findTeam(g).name + (g.teacher ? ' · Преподаватель' : ''),
+      })),
+    )
   })
   app.post('/switch', json, (req, res) => {
     const person = req.body?.person
@@ -73,14 +132,33 @@ export function invitations(app, root, workspace) {
     req.session.grant = grant
     res.sendStatus(204)
   })
-  app.post('/teams/:teamId/invitations', (req, res) => {
+  app.post('/teams/:teamId/invitations', json, (req, res) => {
     if (req.session.grant) return fail(res, 403, 'Приглашения создаёт владелец команды.')
     const key = scope(req.session.user)
     const team = req.params.teamId
     if (!findTeam({ key, team })) return fail(res, 404, 'Команда не найдена.')
     for (const [code, invite] of invites) if (invite.expires <= Date.now()) invites.delete(code)
     const code = id()
-    invites.set(code, { key, team, expires: Date.now() + 86400000 })
+    const project = req.body?.project
+    if (project && !findTeam({ key, team }).projects.some((p) => p.id === project))
+      return fail(res, 404, 'Проект не найден.')
+    const person = req.body?.person
+    const group = findTeam({ key, team })
+    if (
+      person &&
+      (req.body.teacher ||
+        !group.users.some((u) => u.id === person) ||
+        connected(req.space.record, group, key).includes(person))
+    )
+      return fail(res, 409, 'Этот профиль недоступен для подключения.')
+    invites.set(code, {
+      key,
+      team,
+      project,
+      person,
+      teacher: req.body?.teacher === true,
+      expires: Date.now() + 86400000,
+    })
     res.status(201).json({ code })
   })
   app.post('/invitations/:action', json, (req, res) => {
@@ -96,24 +174,57 @@ export function invitations(app, root, workspace) {
       invites.delete(code)
       return res.sendStatus(204)
     }
-    if (req.params.action === 'preview') return res.json({ name: team.name })
+    if (invite.project && !team.projects.some((p) => p.id === invite.project))
+      return fail(res, 410, 'Проект удалён.')
+    if (req.params.action === 'preview')
+      return res.json({ name: team.name, teacher: invite.teacher })
     if (req.params.action !== 'accept') return fail(res, 404, 'Неизвестное действие.')
     if (scope(user) === invite.key)
       return fail(res, 409, 'Вы уже в этой команде. Передайте ссылку новому участнику.')
     const existing = mine(req).find((g) => g.key === invite.key && g.team === team.id)
     if (existing) {
+      if (!!existing.teacher !== invite.teacher)
+        return fail(res, 409, 'Для преподавателя нужен отдельный аккаунт.')
+      if (invite.project)
+        return fail(
+          res,
+          409,
+          'Вы уже в команде. Попросите добавить вас в проект через список участников.',
+        )
+      invites.delete(code)
       req.session.grant = existing
       return res.sendStatus(204)
     }
     const space = spaceFor(invite.key)
     const old = space.record
-    const grant = { account: principal(user), team: team.id, person: id() }
+    if (
+      invite.person &&
+      (!team.users.some((u) => u.id === invite.person) ||
+        connected(old, team, invite.key).includes(invite.person))
+    )
+      return fail(res, 410, 'Профиль уже занят.')
+    const grant = {
+      account: principal(user),
+      team: team.id,
+      person: invite.person || id(),
+      teacher: invite.teacher,
+    }
     const member = { id: grant.person, name: user.name, role: 'Участник' }
     const teams = old.data.teams.map((t) =>
-      t === team ? { ...t, users: [...t.users, member] } : t,
+      t === team && !invite.teacher
+        ? {
+            ...t,
+            users: invite.person ? t.users : [...t.users, member],
+            projects: t.projects.map((p) =>
+              p.id === invite.project && p.members && !p.members.includes(member.id)
+                ? { ...p, members: [...p.members, member.id] }
+                : p,
+            ),
+          }
+        : t,
     )
     const record = {
-      revision: old.revision + 1,
+      revision: invite.teacher ? old.revision : old.revision + 1,
       data: { ...old.data, teams },
       grants: [...(old.grants || []), grant],
     }

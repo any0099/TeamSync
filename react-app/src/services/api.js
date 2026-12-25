@@ -66,8 +66,8 @@ export function saveWorkspace(token, revision, data, operation) {
   return request(path, { method, token, body: prepareUpdate(revision, payload).body })
 }
 
-export const inviteMember = (token, teamId) =>
-  request('/teams/' + encodeURIComponent(teamId) + '/invitations', { method: 'POST', token })
+export const inviteMember = (token, teamId, body) =>
+  request('/teams/' + encodeURIComponent(teamId) + '/invitations', { method: 'POST', token, body })
 export const invitation = (token, action, code) =>
   request('/invitations/' + action, { method: 'POST', token, body: { code } })
 export const memberships = (token) => request('/memberships', { token })

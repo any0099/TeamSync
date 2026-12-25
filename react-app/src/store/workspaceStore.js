@@ -15,6 +15,8 @@ const initial = {
   teamId: null,
   person: null,
   guest: null,
+  teacher: false,
+  connected: {},
 }
 let generation = 0
 export const useWorkspaceStore = create((set, get) => ({
@@ -35,6 +37,8 @@ export const useWorkspaceStore = create((set, get) => ({
       if (current === generation)
         set({
           guest: result.guest || null,
+          teacher: !!result.teacher,
+          connected: result.connected || {},
           person: result.guest || account.person || null,
           db: normalize(result.data || seed()),
           revision: result.revision,
@@ -48,20 +52,32 @@ export const useWorkspaceStore = create((set, get) => ({
       if (current === generation) set({ db: normalize(seed()), temporary: true, loading: false })
     }
   },
-  refreshMembers: async () => {
+  refreshMembers: async (replace = false) => {
     const { account, db, revision, busy } = get()
     if (!db || busy || !account?.remote) return
     const result = await getWorkspace(account.token)
     if (get().db !== db || get().busy || result.revision <= revision) return
-    // Do not replace a draft's underlying tasks while another user is editing them.
-    const teams = db.teams.map((t) => ({
-      ...t,
-      users: result.data.teams.find((x) => x.id === t.id)?.users || t.users,
-    }))
-    const next = { ...db, teams }
-    if (JSON.stringify(next) === JSON.stringify(result.data))
-      set({ db: next, revision: result.revision })
-    else set({ error: 'Данные проекта изменились. Обновите страницу перед сохранением.' })
+    if (result.guest !== undefined && result.guest !== get().guest) return
+    if (replace)
+      return set({
+        db: normalize(result.data),
+        connected: result.connected || {},
+        revision: result.revision,
+        error: '',
+      })
+    const teams = db.teams.map((t) => {
+      const server = result.data.teams.find((x) => x.id === t.id)
+      return {
+        ...t,
+        users: server?.users || t.users,
+        projects: t.projects.map((p) => {
+          const current = server?.projects.find((q) => q.id === p.id)
+          return current?.members ? { ...p, members: current.members } : p
+        }),
+      }
+    })
+    if (JSON.stringify({ ...db, teams }) === JSON.stringify(result.data))
+      set({ db: result.data, connected: result.connected || {}, revision: result.revision })
   },
   update: async (teams, school = get().db.school, operation) => {
     const { busy, temporary, revision, account } = get()
@@ -74,7 +90,7 @@ export const useWorkspaceStore = create((set, get) => ({
         ? await saveWorkspace(account.token, revision, data, operation)
         : { data, revision: temporary ? revision : await save(data, revision, account.scope) }
       if (generation !== current) return false
-      set({ db: next.data, revision: next.revision })
+      set({ db: next.data, connected: next.connected || {}, revision: next.revision })
       return true
     } catch (error) {
       if (generation === current)
