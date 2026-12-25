@@ -1,0 +1,212 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="1020" viewBox="0 0 1440 1020">
+<rect x="0" y="0" width="1440" height="1020" rx="0" fill="#f7f8fc" opacity="1.0"/>
+<rect x="0" y="0" width="235" height="1020" rx="0" fill="#ffffff" opacity="1.0"/>
+<rect x="234" y="0" width="1" height="1020" rx="0" fill="#e6e8f1" opacity="1.0"/>
+<svg x="25" y="20.5" width="33" height="33" viewBox="0 0 34 34" fill="none" xmlns="http://www.w3.org/2000/svg"><rect width="34" height="34" rx="10" fill="#6056e9"></rect><path d="M7 9h20l-4 5H7zm6 7h10l-4 5h-6zm0 7h6l-4 4h-2z" fill="#fff"></path></svg>
+<text x="66" y="45.08" font-family="Inter" font-size="23" font-weight="800" letter-spacing="-1.2" fill="#191e34">TeamSync</text>
+<rect x="16" y="86" width="202" height="51" rx="12" fill="none" stroke="#e6e8f1" opacity="1.0"/>
+<rect x="27" y="97" width="29" height="29" rx="8" fill="#232841" opacity="1.0"/>
+<text x="36.5" y="116.54" font-family="Inter" font-size="14" font-weight="700" letter-spacing="-0.2" fill="#ffffff">D</text>
+<text x="64" y="116.54" font-family="Inter" font-size="14" font-weight="600" letter-spacing="-0.2" fill="#191e34">DevPoint</text>
+<svg x="191" y="102.5" xmlns="http://www.w3.org/2000/svg" width="16" height="18" viewBox="0 0 24 24" fill="none" stroke="rgb(142, 150, 170)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m7 15 5 5 5-5"></path><path d="m7 9 5-5 5 5"></path></svg>
+<rect x="16" y="162" width="202" height="39" rx="10" fill="#eeedff" opacity="1.0"/>
+<svg x="28" y="172.5" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="rgb(87, 76, 218)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect width="7" height="9" x="3" y="3" rx="1"></rect><rect width="7" height="5" x="14" y="3" rx="1"></rect><rect width="7" height="9" x="14" y="12" rx="1"></rect><rect width="7" height="5" x="3" y="16" rx="1"></rect></svg>
+<text x="58" y="186.54" font-family="Inter" font-size="14" font-weight="600" letter-spacing="-0.2" fill="#574cda">Обзор</text>
+<svg x="28" y="212.5" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="rgb(83, 93, 117)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.93a2 2 0 0 1-1.66-.9l-.82-1.2A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13c0 1.1.9 2 2 2"></path><path d="M8 10v4"></path><path d="M12 10v2"></path><path d="M16 10v6"></path></svg>
+<text x="58" y="226.54" font-family="Inter" font-size="14" font-weight="500" letter-spacing="-0.2" fill="#535d75">Проекты</text>
+<svg x="28" y="252.5" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="rgb(83, 93, 117)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M13 5h8"></path><path d="M13 12h8"></path><path d="M13 19h8"></path><path d="m3 17 2 2 4-4"></path><path d="m3 7 2 2 4-4"></path></svg>
+<text x="58" y="266.54" font-family="Inter" font-size="14" font-weight="500" letter-spacing="-0.2" fill="#535d75">Мои задачи</text>
+<svg x="28" y="292.5" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="rgb(83, 93, 117)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path><path d="M16 3.128a4 4 0 0 1 0 7.744"></path><path d="M22 21v-2a4 4 0 0 0-3-3.87"></path><circle cx="9" cy="7" r="4"></circle></svg>
+<text x="58" y="306.54" font-family="Inter" font-size="14" font-weight="500" letter-spacing="-0.2" fill="#535d75">Участники</text>
+<svg x="28" y="332.5" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="rgb(83, 93, 117)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 2h-4a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2V8"></path><path d="M16.706 2.706A2.4 2.4 0 0 0 15 2v5a1 1 0 0 0 1 1h5a2.4 2.4 0 0 0-.706-1.706z"></path><path d="M5 7a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h8a2 2 0 0 0 1.732-1"></path></svg>
+<text x="58" y="346.54" font-family="Inter" font-size="14" font-weight="500" letter-spacing="-0.2" fill="#535d75">Файлы</text>
+<svg x="28" y="384.5" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="rgb(83, 93, 117)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v16"></path><path d="M20.001 19A2 2 0 0 0 22 17V5a2 2 0 0 0-1.999-2L16 3.002A5 5 0 0 0 12 5a5 5 0 0 0-4-2H4a2 2 0 0 0-2 2v12a2 2 0 0 0 1.999 2H8a5 5 0 0 1 4 2 5 5 0 0 1 4-2z"></path></svg>
+<text x="58" y="398.54" font-family="Inter" font-size="14" font-weight="500" letter-spacing="-0.2" fill="#535d75">Задания</text>
+<svg x="28" y="424.5" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="rgb(83, 93, 117)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v16a2 2 0 0 0 2 2h16"></path><path d="M18 17V9"></path><path d="M13 17V5"></path><path d="M8 17v-3"></path></svg>
+<text x="58" y="438.54" font-family="Inter" font-size="14" font-weight="500" letter-spacing="-0.2" fill="#535d75">Вклад и отчёт</text>
+<svg x="28" y="464.5" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="rgb(83, 93, 117)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="10" cy="8" r="5"></circle><path d="M2 21a8 8 0 0 1 10.434-7.62"></path><circle cx="18" cy="18" r="3"></circle><path d="m22 22-1.9-1.9"></path></svg>
+<text x="58" y="478.54" font-family="Inter" font-size="14" font-weight="500" letter-spacing="-0.2" fill="#535d75">Поиск команды</text>
+<svg x="28" y="504.5" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="rgb(83, 93, 117)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6a9 9 0 0 0-9 9V3"></path><circle cx="18" cy="6" r="3"></circle><circle cx="6" cy="18" r="3"></circle></svg>
+<text x="58" y="518.54" font-family="Inter" font-size="14" font-weight="500" letter-spacing="-0.2" fill="#535d75">GitHub</text>
+<rect x="16" y="542" width="202" height="1" rx="0" fill="#c9c4fa" opacity="1.0"/>
+<rect x="16" y="582" width="202" height="1" rx="0" fill="#c9c4fa" opacity="1.0"/>
+<rect x="217" y="542" width="1" height="41" rx="0" fill="#c9c4fa" opacity="1.0"/>
+<svg x="29" y="553.5" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="rgb(80, 69, 190)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h20"></path><path d="M21 3v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V3"></path><path d="m7 21 5-5 5 5"></path></svg>
+<text x="59" y="567.54" font-family="Inter" font-size="14" font-weight="500" letter-spacing="-0.2" fill="#5045be">Преподаватель</text>
+<text x="29" y="614.76" font-family="Inter" font-size="11" font-weight="600" letter-spacing="1" fill="#8188a0">ПРОЕКТЫ</text>
+<svg x="190" y="602" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="rgb(129, 136, 160)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"></path><path d="M12 5v14"></path></svg>
+<rect x="33" y="651" width="9" height="9" rx="3" fill="#6555e9" opacity="1.0"/>
+<text x="58" y="660.54" font-family="Inter" font-size="14" font-weight="500" letter-spacing="-0.2" fill="#535d75">TeamSync</text>
+<rect x="33" y="698" width="9" height="9" rx="3" fill="#108b76" opacity="1.0"/>
+<text x="58" y="707.54" font-family="Inter" font-size="14" font-weight="500" letter-spacing="-0.2" fill="#535d75">Дизайн-система</text>
+<rect x="33" y="745" width="9" height="9" rx="3" fill="#dc6b38" opacity="1.0"/>
+<text x="58" y="754.54" font-family="Inter" font-size="14" font-weight="500" letter-spacing="-0.2" fill="#535d75">Защита проекта</text>
+<svg x="29" y="902" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="rgb(83, 93, 117)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21.42 10.922a1 1 0 0 0-.019-1.838L12.83 5.18a2 2 0 0 0-1.66 0L2.6 9.08a1 1 0 0 0 0 1.832l8.57 3.908a2 2 0 0 0 1.66 0z"></path><path d="M22 10v6"></path><path d="M6 12.5V16a6 3 0 0 0 12 0v-3.5"></path></svg>
+<text x="59" y="916.04" font-family="Inter" font-size="14" font-weight="500" letter-spacing="-0.2" fill="#535d75">Трекер · Часть А</text>
+<rect x="16" y="936.5" width="202" height="1" rx="0" fill="#e6e8f1" opacity="1.0"/>
+<rect x="20" y="961.2" width="35" height="35" rx="50" fill="#fae9e1" opacity="1.0"/>
+<text x="28.8" y="982.62" font-family="Inter" font-size="12" font-weight="700" letter-spacing="-0.2" fill="#b4582e">АХ</text>
+<text x="65" y="973.18" font-family="Inter" font-size="13" font-weight="600" letter-spacing="-0.2" fill="#191e34">Анатолий Хорт</text>
+<text x="65" y="994.82" font-family="Inter" font-size="12" font-weight="400" letter-spacing="-0.2" fill="#69718a">Разработчик React</text>
+<svg x="198" y="969.8" xmlns="http://www.w3.org/2000/svg" width="16" height="18" viewBox="0 0 24 24" fill="none" stroke="rgb(142, 150, 170)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m7 15 5 5 5-5"></path><path d="m7 9 5-5 5 5"></path></svg>
+<rect x="235" y="0" width="1205" height="69" rx="0" fill="#ffffff" opacity="1.0"/>
+<rect x="235" y="68" width="1205" height="1" rx="0" fill="#e6e8f1" opacity="1.0"/>
+<text x="276.0" y="37.88" font-family="Inter" font-size="13" font-weight="400" letter-spacing="-0.2" fill="#69718a">DevPoint</text>
+<text x="329.6" y="37.88" font-family="Inter" font-size="13" font-weight="400" letter-spacing="-0.2" fill="#69718a">/</text>
+<text x="359.7" y="37.88" font-family="Inter" font-size="13" font-weight="600" letter-spacing="-0.2" fill="#191e34">Обзор</text>
+<rect x="1146.0" y="15.2" width="196" height="37.5" rx="10" fill="#f7f8fb" opacity="1.0"/>
+<svg x="1159.0" y="25" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="rgb(116, 123, 145)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m21 21-4.34-4.34"></path><circle cx="11" cy="11" r="8"></circle></svg>
+<text x="1185.0" y="37.88" font-family="Inter" font-size="13" font-weight="400" letter-spacing="-0.2" fill="#747b91">Поиск</text>
+<rect x="1364.0" y="16.5" width="35" height="35" rx="50" fill="#fae9e1" opacity="1.0"/>
+<text x="1372.8" y="37.82" font-family="Inter" font-size="12" font-weight="700" letter-spacing="-0.2" fill="#b4582e">АХ</text>
+<text x="276.0" y="128.8" font-family="Inter" font-size="30" font-weight="700" letter-spacing="-1.1" fill="#191e34">Привет,</text>
+<text x="393.9" y="128.8" font-family="Inter" font-size="30" font-weight="700" letter-spacing="-1.1" fill="#191e34">Анатолий</text>
+<text x="532.0" y="128.8" font-family="Inter" font-size="30" font-weight="700" letter-spacing="-1.1" fill="#191e34">!</text>
+<text x="276.0" y="157.94" font-family="Inter" font-size="14" font-weight="400" letter-spacing="-0.2" fill="#69718a">пятница, 18 декабря</text>
+<text x="416.5" y="157.94" font-family="Inter" font-size="14" font-weight="400" letter-spacing="-0.2" fill="#69718a">·</text>
+<text x="424.1" y="157.94" font-family="Inter" font-size="14" font-weight="400" letter-spacing="-0.2" fill="#69718a">DevPoint</text>
+<rect x="1248.5" y="110.2" width="150.5" height="42" rx="10" fill="#574cda" opacity="1.0"/>
+<svg x="1264.5" y="122.2" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="rgb(255, 255, 255)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"></path><path d="M12 5v14"></path></svg>
+<text x="1290.5" y="136.23999999999998" font-family="Inter" font-size="14" font-weight="600" letter-spacing="-0.2" fill="#ffffff">Новая задача</text>
+<rect x="276.0" y="187.4" width="267.3" height="92.8" rx="16" fill="#ffffff" opacity="1.0"/>
+<rect x="276.0" y="187.4" width="267.3" height="92.8" rx="16" fill="none" stroke="#e6e8f1" opacity="1.0"/>
+<rect x="297.0" y="211.3" width="45" height="45" rx="13" fill="#eeebff" opacity="1.0"/>
+<svg x="308.0" y="222.3" xmlns="http://www.w3.org/2000/svg" width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="rgb(93, 76, 224)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83z"></path><path d="M2 12a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 12"></path><path d="M2 17a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 17"></path></svg>
+<text x="357.0" y="222.08" font-family="Inter" font-size="13" font-weight="500" letter-spacing="-0.2" fill="#69718a">Проекты</text>
+<text x="357.0" y="253.9" font-family="Inter" font-size="25" font-weight="600" letter-spacing="-0.8" fill="#191e34">3</text>
+<rect x="561.2" y="187.4" width="267.3" height="92.8" rx="16" fill="#ffffff" opacity="1.0"/>
+<rect x="561.2" y="187.4" width="267.3" height="92.8" rx="16" fill="none" stroke="#e6e8f1" opacity="1.0"/>
+<rect x="582.2" y="211.3" width="45" height="45" rx="13" fill="#e8f2ff" opacity="1.0"/>
+<svg x="593.2" y="222.3" xmlns="http://www.w3.org/2000/svg" width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="rgb(53, 110, 199)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect width="8" height="4" x="8" y="2" rx="1" ry="1"></rect><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"></path><path d="m9 14 2 2 4-4"></path></svg>
+<text x="642.2" y="222.08" font-family="Inter" font-size="13" font-weight="500" letter-spacing="-0.2" fill="#69718a">Мои открытые</text>
+<text x="642.2" y="253.9" font-family="Inter" font-size="25" font-weight="600" letter-spacing="-0.8" fill="#191e34">5</text>
+<rect x="846.5" y="187.4" width="267.3" height="92.8" rx="16" fill="#ffffff" opacity="1.0"/>
+<rect x="846.5" y="187.4" width="267.3" height="92.8" rx="16" fill="none" stroke="#e6e8f1" opacity="1.0"/>
+<rect x="867.5" y="211.3" width="45" height="45" rx="13" fill="#fff2dc" opacity="1.0"/>
+<svg x="878.5" y="222.3" xmlns="http://www.w3.org/2000/svg" width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="rgb(172, 93, 7)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><path d="M12 6v6h4"></path></svg>
+<text x="927.5" y="222.08" font-family="Inter" font-size="13" font-weight="500" letter-spacing="-0.2" fill="#69718a">На проверке</text>
+<text x="927.5" y="253.9" font-family="Inter" font-size="25" font-weight="600" letter-spacing="-0.8" fill="#191e34">2</text>
+<rect x="1131.8" y="187.4" width="267.3" height="92.8" rx="16" fill="#ffffff" opacity="1.0"/>
+<rect x="1131.8" y="187.4" width="267.3" height="92.8" rx="16" fill="none" stroke="#e6e8f1" opacity="1.0"/>
+<rect x="1152.8" y="211.3" width="45" height="45" rx="13" fill="#e2f7ef" opacity="1.0"/>
+<svg x="1163.8" y="222.3" xmlns="http://www.w3.org/2000/svg" width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="rgb(16, 130, 99)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 7 17l-5-5"></path><path d="m22 10-7.5 7.5L13 16"></path></svg>
+<text x="1212.8" y="222.08" font-family="Inter" font-size="13" font-weight="500" letter-spacing="-0.2" fill="#69718a">Выполнено</text>
+<text x="1212.8" y="253.9" font-family="Inter" font-size="25" font-weight="600" letter-spacing="-0.8" fill="#191e34">5</text>
+<text x="276.0" y="327.44" font-family="Inter" font-size="19" font-weight="700" letter-spacing="-0.55" fill="#191e34">Проекты команды</text>
+<text x="1294.5" y="324.88" font-family="Inter" font-size="13" font-weight="600" letter-spacing="-0.2" fill="#574cda">Все проекты</text>
+<svg x="1383.0" y="313.0" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="rgb(87, 76, 218)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"></path><path d="m12 5 7 7-7 7"></path></svg>
+<rect x="276.0" y="348.8" width="362.3" height="215" rx="16" fill="#ffffff" opacity="1.0"/>
+<rect x="276.0" y="348.8" width="362.3" height="215" rx="16" fill="none" stroke="#e6e8f1" opacity="1.0"/>
+<svg x="277.0" y="349.8" viewBox="0 0 360 92" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg" width="360.34375" height="80"><rect width="360" height="92" fill="#807afa"></rect><path d="M0 0H142L0 86Z" fill="#5446cf"></path><path d="M0 92 179 0h110L110 92Z" fill="#b8bdff"></path><path d="M110 92 289 0l-51 92Z" fill="#5446cf"></path><path d="M360 0 238 92h122Z" fill="#dadcff"></path><path d="M-39 92l179 -92" stroke="#dadcff" fill="none" opacity=".6"></path><path d="M-29 92l179 -92" stroke="#dadcff" fill="none" opacity=".6"></path><path d="M-19 92l179 -92" stroke="#dadcff" fill="none" opacity=".6"></path><path d="M-9 92l179 -92" stroke="#dadcff" fill="none" opacity=".6"></path><path d="M1 92l179 -92" stroke="#dadcff" fill="none" opacity=".6"></path><path d="M11 92l179 -92" stroke="#dadcff" fill="none" opacity=".6"></path><path d="M21 92l179 -92" stroke="#dadcff" fill="none" opacity=".6"></path><path d="M31 92l179 -92" stroke="#dadcff" fill="none" opacity=".6"></path><path d="M41 92l179 -92" stroke="#dadcff" fill="none" opacity=".6"></path><path d="M51 92l179 -92" stroke="#dadcff" fill="none" opacity=".6"></path><path d="M61 92l179 -92" stroke="#dadcff" fill="none" opacity=".6"></path><path d="M71 92l179 -92" stroke="#dadcff" fill="none" opacity=".6"></path></svg>
+<text x="295.0" y="463.92" font-family="Inter" font-size="17" font-weight="600" letter-spacing="-0.5" fill="#191e34">TeamSync</text>
+<svg x="601.3" y="449.5" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="rgb(123, 130, 153)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h10v10"></path><path d="M7 17 17 7"></path></svg>
+<text x="295.0" y="487.98" font-family="Inter" font-size="13" font-weight="400" letter-spacing="-0.2" fill="#69718a">Рабочее пространство студенческой команды</text>
+<text x="295.0" y="526.62" font-family="Inter" font-size="12" font-weight="400" letter-spacing="-0.2" fill="#69718a">Выполнено</text>
+<text x="362.5" y="526.62" font-family="Inter" font-size="12" font-weight="400" letter-spacing="-0.2" fill="#69718a">2</text>
+<text x="369.6" y="526.62" font-family="Inter" font-size="12" font-weight="400" letter-spacing="-0.2" fill="#69718a">из</text>
+<text x="388.6" y="526.62" font-family="Inter" font-size="12" font-weight="400" letter-spacing="-0.2" fill="#69718a">7</text>
+<text x="592.6" y="526.62" font-family="Inter" font-size="12" font-weight="600" letter-spacing="-0.2" fill="#191e34">29</text>
+<text x="607.4" y="526.62" font-family="Inter" font-size="12" font-weight="600" letter-spacing="-0.2" fill="#191e34">%</text>
+<rect x="295.0" y="538.8" width="324.3" height="6" rx="8" fill="#ededf5" opacity="1.0"/>
+<rect x="295.0" y="538.8" width="94.1" height="6" rx="4" fill="#6555e9" opacity="1.0"/>
+<rect x="656.3" y="348.8" width="362.4" height="215" rx="16" fill="#ffffff" opacity="1.0"/>
+<rect x="656.3" y="348.8" width="362.4" height="215" rx="16" fill="none" stroke="#e6e8f1" opacity="1.0"/>
+<svg x="657.3" y="349.8" viewBox="0 0 360 92" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg" width="360.359375" height="80"><rect width="360" height="92" fill="#2cb895"></rect><circle cx="93" cy="106" r="151" fill="#097662"></circle><circle cx="93" cy="106" r="128" fill="#88e0bf"></circle><circle cx="93" cy="106" r="105" fill="#2cb895"></circle><circle cx="93" cy="106" r="82" fill="#c7fae6"></circle><circle cx="93" cy="106" r="59" fill="#097662"></circle><circle cx="93" cy="106" r="36" fill="#2cb895"></circle><circle cx="338" cy="-12" r="130" fill="#c7fae6"></circle><circle cx="338" cy="-12" r="110" fill="#2cb895"></circle><circle cx="338" cy="-12" r="90" fill="#097662"></circle><circle cx="338" cy="-12" r="70" fill="#88e0bf"></circle><circle cx="338" cy="-12" r="50" fill="#2cb895"></circle><circle cx="338" cy="-12" r="30" fill="#097662"></circle></svg>
+<text x="675.3" y="463.92" font-family="Inter" font-size="17" font-weight="600" letter-spacing="-0.5" fill="#191e34">Дизайн-система</text>
+<svg x="981.7" y="449.5" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="rgb(123, 130, 153)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h10v10"></path><path d="M7 17 17 7"></path></svg>
+<text x="675.3" y="487.98" font-family="Inter" font-size="13" font-weight="400" letter-spacing="-0.2" fill="#69718a">Библиотека компонентов и стилей</text>
+<text x="675.3" y="526.62" font-family="Inter" font-size="12" font-weight="400" letter-spacing="-0.2" fill="#69718a">Выполнено</text>
+<text x="742.8" y="526.62" font-family="Inter" font-size="12" font-weight="400" letter-spacing="-0.2" fill="#69718a">2</text>
+<text x="750.0" y="526.62" font-family="Inter" font-size="12" font-weight="400" letter-spacing="-0.2" fill="#69718a">из</text>
+<text x="769.0" y="526.62" font-family="Inter" font-size="12" font-weight="400" letter-spacing="-0.2" fill="#69718a">4</text>
+<text x="972.8" y="526.62" font-family="Inter" font-size="12" font-weight="600" letter-spacing="-0.2" fill="#191e34">50</text>
+<text x="987.8" y="526.62" font-family="Inter" font-size="12" font-weight="600" letter-spacing="-0.2" fill="#191e34">%</text>
+<rect x="675.3" y="538.8" width="324.4" height="6" rx="8" fill="#ededf5" opacity="1.0"/>
+<rect x="675.3" y="538.8" width="162.2" height="6" rx="4" fill="#108b76" opacity="1.0"/>
+<rect x="1036.7" y="348.8" width="362.3" height="215" rx="16" fill="#ffffff" opacity="1.0"/>
+<rect x="1036.7" y="348.8" width="362.3" height="215" rx="16" fill="none" stroke="#e6e8f1" opacity="1.0"/>
+<svg x="1037.7" y="349.8" viewBox="0 0 360 92" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg" width="360.34375" height="80"><rect width="360" height="92" fill="#fa8352"></rect><circle cx="266" cy="32" r="52" fill="#ffe2ad"></circle><path d="M0 55 Q60 -12 181 47 T360 42 V92H0Z" fill="#ffbc80"></path><path d="M0 78Q70 0 178 65 T360 32V92H0Z" fill="#d25332"></path><path d="M0 88Q80 13 209 92H0Z" fill="#fa8352"></path></svg>
+<text x="1055.7" y="463.92" font-family="Inter" font-size="17" font-weight="600" letter-spacing="-0.5" fill="#191e34">Защита проекта</text>
+<svg x="1362.0" y="449.5" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="rgb(123, 130, 153)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h10v10"></path><path d="M7 17 17 7"></path></svg>
+<text x="1055.7" y="487.98" font-family="Inter" font-size="13" font-weight="400" letter-spacing="-0.2" fill="#69718a">Материалы для презентации на защите</text>
+<text x="1055.7" y="526.62" font-family="Inter" font-size="12" font-weight="400" letter-spacing="-0.2" fill="#69718a">Выполнено</text>
+<text x="1123.2" y="526.62" font-family="Inter" font-size="12" font-weight="400" letter-spacing="-0.2" fill="#69718a">1</text>
+<text x="1127.9" y="526.62" font-family="Inter" font-size="12" font-weight="400" letter-spacing="-0.2" fill="#69718a">из</text>
+<text x="1146.9" y="526.62" font-family="Inter" font-size="12" font-weight="400" letter-spacing="-0.2" fill="#69718a">4</text>
+<text x="1353.7" y="526.62" font-family="Inter" font-size="12" font-weight="600" letter-spacing="-0.2" fill="#191e34">25</text>
+<text x="1368.1" y="526.62" font-family="Inter" font-size="12" font-weight="600" letter-spacing="-0.2" fill="#191e34">%</text>
+<rect x="1055.7" y="538.8" width="324.3" height="6" rx="8" fill="#ededf5" opacity="1.0"/>
+<rect x="1055.7" y="538.8" width="81.1" height="6" rx="4" fill="#dc6b38" opacity="1.0"/>
+<rect x="276.0" y="587.8" width="676.7" height="345.6" rx="16" fill="#ffffff" opacity="1.0"/>
+<rect x="276.0" y="587.8" width="676.7" height="345.6" rx="16" fill="none" stroke="#e6e8f1" opacity="1.0"/>
+<text x="298.0" y="628.14" font-family="Inter" font-size="19" font-weight="700" letter-spacing="-0.55" fill="#191e34">Мои задачи</text>
+<text x="836.0" y="625.4799999999999" font-family="Inter" font-size="13" font-weight="600" letter-spacing="-0.2" fill="#574cda">Все задачи</text>
+<svg x="914.7" y="613.6" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="rgb(87, 76, 218)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"></path><path d="m12 5 7 7-7 7"></path></svg>
+<text x="298.0" y="669.0799999999999" font-family="Inter" font-size="13" font-weight="600" letter-spacing="-0.2" fill="#191e34">Собрать доску задач</text>
+<rect x="298.0" y="684.4" width="7" height="7" rx="3" fill="#6555e9" opacity="1.0"/>
+<text x="311.0" y="691.72" font-family="Inter" font-size="12" font-weight="400" letter-spacing="-0.2" fill="#69718a">TeamSync</text>
+<rect x="696.7" y="663.9" width="62.7" height="24.5" rx="7" fill="#eeebff" opacity="1.0"/>
+<text x="704.7" y="679.86" font-family="Inter" font-size="11" font-weight="600" letter-spacing="-0.2" fill="#5d4ce0">В работе</text>
+<svg x="814.7" y="668.2" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="rgb(105, 113, 138)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2v3"></path><path d="M16 2v3"></path><rect x="3" y="3" width="18" height="18" rx="2"></rect><path d="M3 9h18"></path><path d="M8 13h.01"></path><path d="M12 13h.01"></path><path d="M16 13h.01"></path><path d="M8 17h.01"></path><path d="M12 17h.01"></path><path d="M16 17h.01"></path></svg>
+<text x="836.7" y="680.0200000000001" font-family="Inter" font-size="12" font-weight="400" letter-spacing="-0.2" fill="#69718a">Сегодня</text>
+<svg x="914.7" y="667.2" xmlns="http://www.w3.org/2000/svg" width="16" height="18" viewBox="0 0 24 24" fill="none" stroke="rgb(142, 150, 170)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"></path></svg>
+<rect x="298.0" y="710.9" width="632.7" height="1" rx="0" fill="#eff0f5" opacity="1.0"/>
+<text x="298.0" y="739.5799999999999" font-family="Inter" font-size="13" font-weight="600" letter-spacing="-0.2" fill="#191e34">Настроить фильтры по участникам</text>
+<rect x="298.0" y="754.9" width="7" height="7" rx="3" fill="#6555e9" opacity="1.0"/>
+<text x="311.0" y="762.22" font-family="Inter" font-size="12" font-weight="400" letter-spacing="-0.2" fill="#69718a">TeamSync</text>
+<rect x="696.7" y="734.4" width="63.1" height="24.5" rx="7" fill="#e8f2ff" opacity="1.0"/>
+<text x="704.7" y="750.36" font-family="Inter" font-size="11" font-weight="600" letter-spacing="-0.2" fill="#356ec7">В планах</text>
+<svg x="814.7" y="738.7" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="rgb(105, 113, 138)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2v3"></path><path d="M16 2v3"></path><rect x="3" y="3" width="18" height="18" rx="2"></rect><path d="M3 9h18"></path><path d="M8 13h.01"></path><path d="M12 13h.01"></path><path d="M16 13h.01"></path><path d="M8 17h.01"></path><path d="M12 17h.01"></path><path d="M16 17h.01"></path></svg>
+<text x="836.7" y="750.5200000000001" font-family="Inter" font-size="12" font-weight="400" letter-spacing="-0.2" fill="#69718a">Завтра</text>
+<svg x="914.7" y="737.7" xmlns="http://www.w3.org/2000/svg" width="16" height="18" viewBox="0 0 24 24" fill="none" stroke="rgb(142, 150, 170)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"></path></svg>
+<rect x="298.0" y="781.4" width="632.7" height="1" rx="0" fill="#eff0f5" opacity="1.0"/>
+<text x="298.0" y="810.0799999999999" font-family="Inter" font-size="13" font-weight="600" letter-spacing="-0.2" fill="#191e34">Подготовить план выступления</text>
+<rect x="298.0" y="825.4" width="7" height="7" rx="3" fill="#dc6b38" opacity="1.0"/>
+<text x="311.0" y="832.72" font-family="Inter" font-size="12" font-weight="400" letter-spacing="-0.2" fill="#69718a">Защита проекта</text>
+<rect x="696.7" y="804.9" width="62.7" height="24.5" rx="7" fill="#eeebff" opacity="1.0"/>
+<text x="704.7" y="820.86" font-family="Inter" font-size="11" font-weight="600" letter-spacing="-0.2" fill="#5d4ce0">В работе</text>
+<svg x="814.7" y="809.2" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="rgb(105, 113, 138)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2v3"></path><path d="M16 2v3"></path><rect x="3" y="3" width="18" height="18" rx="2"></rect><path d="M3 9h18"></path><path d="M8 13h.01"></path><path d="M12 13h.01"></path><path d="M16 13h.01"></path><path d="M8 17h.01"></path><path d="M12 17h.01"></path><path d="M16 17h.01"></path></svg>
+<text x="836.7" y="821.0200000000001" font-family="Inter" font-size="12" font-weight="400" letter-spacing="-0.2" fill="#69718a">20 дек.</text>
+<svg x="914.7" y="808.2" xmlns="http://www.w3.org/2000/svg" width="16" height="18" viewBox="0 0 24 24" fill="none" stroke="rgb(142, 150, 170)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"></path></svg>
+<rect x="298.0" y="851.9" width="632.7" height="1" rx="0" fill="#eff0f5" opacity="1.0"/>
+<text x="298.0" y="880.5799999999999" font-family="Inter" font-size="13" font-weight="600" letter-spacing="-0.2" fill="#191e34">Описать сценарий сдачи</text>
+<rect x="298.0" y="895.9" width="7" height="7" rx="3" fill="#6555e9" opacity="1.0"/>
+<text x="311.0" y="903.22" font-family="Inter" font-size="12" font-weight="400" letter-spacing="-0.2" fill="#69718a">TeamSync</text>
+<rect x="696.7" y="875.4" width="83.4" height="24.5" rx="7" fill="#fff2dc" opacity="1.0"/>
+<text x="704.7" y="891.36" font-family="Inter" font-size="11" font-weight="600" letter-spacing="-0.2" fill="#ac5d07">На проверке</text>
+<svg x="814.7" y="879.7" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="rgb(105, 113, 138)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2v3"></path><path d="M16 2v3"></path><rect x="3" y="3" width="18" height="18" rx="2"></rect><path d="M3 9h18"></path><path d="M8 13h.01"></path><path d="M12 13h.01"></path><path d="M16 13h.01"></path><path d="M8 17h.01"></path><path d="M12 17h.01"></path><path d="M16 17h.01"></path></svg>
+<text x="836.7" y="891.5200000000001" font-family="Inter" font-size="12" font-weight="400" letter-spacing="-0.2" fill="#69718a">21 дек.</text>
+<svg x="914.7" y="878.7" xmlns="http://www.w3.org/2000/svg" width="16" height="18" viewBox="0 0 24 24" fill="none" stroke="rgb(142, 150, 170)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"></path></svg>
+<rect x="970.7" y="587.8" width="428.3" height="341.6" rx="16" fill="#ffffff" opacity="1.0"/>
+<rect x="970.7" y="587.8" width="428.3" height="341.6" rx="16" fill="none" stroke="#e6e8f1" opacity="1.0"/>
+<text x="992.7" y="628.14" font-family="Inter" font-size="19" font-weight="700" letter-spacing="-0.55" fill="#191e34">Активность команды</text>
+<rect x="992.7" y="658.2" width="35" height="35" rx="50" fill="#e1eaf5" opacity="1.0"/>
+<text x="1000.8" y="679.5200000000001" font-family="Inter" font-size="12" font-weight="700" letter-spacing="-0.2" fill="#2b5f9d">ВМ</text>
+<text x="1037.7" y="669.0799999999999" font-family="Inter" font-size="13" font-weight="600" letter-spacing="-0.2" fill="#191e34">Владислав Медведев</text>
+<text x="1037.7" y="690.72" font-family="Inter" font-size="12" font-weight="400" letter-spacing="-0.2" fill="#69718a">Сдача на проверку</text>
+<text x="1147.4" y="690.72" font-family="Inter" font-size="12" font-weight="400" letter-spacing="-0.2" fill="#69718a">·</text>
+<text x="1157.0" y="690.72" font-family="Inter" font-size="12" font-weight="400" letter-spacing="-0.2" fill="#69718a">Проверить компоненты формы</text>
+<rect x="992.7" y="709.9" width="384.3" height="1" rx="0" fill="#eff0f5" opacity="1.0"/>
+<rect x="992.7" y="727.7" width="35" height="35" rx="50" fill="#fae9e1" opacity="1.0"/>
+<text x="1001.5" y="749.0200000000001" font-family="Inter" font-size="12" font-weight="700" letter-spacing="-0.2" fill="#b4582e">АХ</text>
+<text x="1037.7" y="738.5799999999999" font-family="Inter" font-size="13" font-weight="600" letter-spacing="-0.2" fill="#191e34">Анатолий Хорт</text>
+<text x="1037.7" y="760.22" font-family="Inter" font-size="12" font-weight="400" letter-spacing="-0.2" fill="#69718a">Задача выполнена</text>
+<text x="1144.4" y="760.22" font-family="Inter" font-size="12" font-weight="400" letter-spacing="-0.2" fill="#69718a">·</text>
+<text x="1154.0" y="760.22" font-family="Inter" font-size="12" font-weight="400" letter-spacing="-0.2" fill="#69718a">Сверстать навигацию</text>
+<rect x="992.7" y="779.4" width="384.3" height="1" rx="0" fill="#eff0f5" opacity="1.0"/>
+<rect x="992.7" y="797.2" width="35" height="35" rx="50" fill="#fae9e1" opacity="1.0"/>
+<text x="1001.5" y="818.5200000000001" font-family="Inter" font-size="12" font-weight="700" letter-spacing="-0.2" fill="#b4582e">АХ</text>
+<text x="1037.7" y="808.0799999999999" font-family="Inter" font-size="13" font-weight="600" letter-spacing="-0.2" fill="#191e34">Анатолий Хорт</text>
+<text x="1037.7" y="829.72" font-family="Inter" font-size="12" font-weight="400" letter-spacing="-0.2" fill="#69718a">Сдача на проверку</text>
+<text x="1147.4" y="829.72" font-family="Inter" font-size="12" font-weight="400" letter-spacing="-0.2" fill="#69718a">·</text>
+<text x="1157.0" y="829.72" font-family="Inter" font-size="12" font-weight="400" letter-spacing="-0.2" fill="#69718a">Описать сценарий сдачи</text>
+<rect x="992.7" y="848.9" width="384.3" height="1" rx="0" fill="#eff0f5" opacity="1.0"/>
+<rect x="992.7" y="866.7" width="35" height="35" rx="50" fill="#fae9e1" opacity="1.0"/>
+<text x="1001.5" y="888.0200000000001" font-family="Inter" font-size="12" font-weight="700" letter-spacing="-0.2" fill="#b4582e">АХ</text>
+<text x="1037.7" y="877.5799999999999" font-family="Inter" font-size="13" font-weight="600" letter-spacing="-0.2" fill="#191e34">Анатолий Хорт</text>
+<text x="1037.7" y="899.22" font-family="Inter" font-size="12" font-weight="400" letter-spacing="-0.2" fill="#69718a">Начало работы</text>
+<text x="1125.0" y="899.22" font-family="Inter" font-size="12" font-weight="400" letter-spacing="-0.2" fill="#69718a">·</text>
+<text x="1134.6" y="899.22" font-family="Inter" font-size="12" font-weight="400" letter-spacing="-0.2" fill="#69718a">Собрать доску задач</text>
+<text x="941" y="38.68" font-family="Inter" font-size="13" font-weight="600" letter-spacing="0" fill="#574cda">Мобильный обзор →</text>
+<text x="756" y="38.68" font-family="Inter" font-size="13" font-weight="600" letter-spacing="0" fill="#574cda">На главную</text>
+</svg>
