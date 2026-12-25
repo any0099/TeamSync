@@ -2,7 +2,7 @@ import { Session } from './lib/session'
 import Welcome from './pages/Welcome'
 import Shared from './pages/Shared'
 import { BookOpen, BarChart3, UserRoundSearch, Presentation, GitBranch } from 'lucide-react'
-import { normalize, authors } from './lib/education'
+import { authors } from './lib/education'
 import { Classroom } from './pages/Classroom'
 import { Contribution } from './pages/Contribution'
 import { Recruit } from './pages/Recruit'
@@ -23,8 +23,9 @@ import {
   GraduationCap,
   Check,
 } from 'lucide-react'
-import { initialTeam, newTeam, uid, stages, day } from './data/team'
-import { load, save, StaleData } from './lib/storage'
+import { newTeam, uid, stages } from './data/team'
+import { useAuthStore } from './store/authStore'
+import { useWorkspaceStore } from './store/workspaceStore'
 import { Avatar, Modal, Add, Dot } from './components/Kit'
 import {
   PersonForm,
@@ -63,67 +64,28 @@ const titles = {
   remove: 'Удаление задачи',
 }
 export default function App() {
-  const [account, enter] = useState(null)
-  if (document.body.dataset.classroom !== 'yes' && !account) return <Welcome enter={enter} />
-  return document.body.dataset.classroom === 'yes' ? (
-    <Shared Workspace={Workspace} />
-  ) : (
-    <LocalApp account={account} exit={() => enter(null)} />
-  )
+  const account = useAuthStore((s) => s.user)
+  const logout = useAuthStore((s) => s.logout)
+  if (document.body.dataset.classroom === 'yes') return <Shared Workspace={Workspace} />
+  if (!account) return <Welcome />
+  return <LocalApp account={account} exit={logout} />
 }
+
 function LocalApp({ account, exit }) {
-  const revision = useRef(0)
-  const saving = useRef(false)
-  const [busy, wait] = useState(false)
-  const [temporary, markTemporary] = useState(false)
-  const [db, setDB] = useState(null)
-  const [error, setError] = useState('')
+  const db = useWorkspaceStore((s) => s.db)
+  const busy = useWorkspaceStore((s) => s.busy)
+  const temporary = useWorkspaceStore((s) => s.temporary)
+  const error = useWorkspaceStore((s) => s.error)
+  const clear = useWorkspaceStore((s) => s.clear)
+  const open = useWorkspaceStore((s) => s.open)
+  const reset = useWorkspaceStore((s) => s.reset)
   useEffect(() => {
-    let active = true
-    load(account.scope)
-      .then((result) => {
-        if (!active) return
-        revision.current = result.revision
-        setDB(
-          normalize(
-            result.data || [account.scope ? newTeam('Моя команда', account.name) : initialTeam()],
-          ),
-        )
-      })
-      .catch(() => {
-        if (!active) return
-        setDB(normalize([account.scope ? newTeam('Моя команда', account.name) : initialTeam()]))
-        markTemporary(true)
-      })
-    return () => {
-      active = false
-    }
-  }, [])
+    open(account)
+    return reset
+  }, [account, open, reset])
   if (!db) return <main className="empty">Загрузка TeamSync…</main>
-  async function update(teams, school = db.school) {
-    if (saving.current) return false
-    saving.current = true
-    wait(true)
-    setError('')
-    const data = { teams, school }
-    try {
-      if (!temporary) revision.current = await save(data, revision.current, account.scope)
-      setDB(data)
-      return true
-    } catch (error) {
-      setError(
-        error instanceof StaleData
-          ? 'В другой вкладке есть изменения. Скопируйте свой текст, обновите страницу и повторите действие.'
-          : 'Не удалось сохранить изменения. Проверьте свободное место в браузере и повторите попытку.',
-      )
-      return false
-    } finally {
-      saving.current = false
-      wait(false)
-    }
-  }
   return (
-    <Session.Provider value={{ busy, error, clear: () => setError('') }}>
+    <Session.Provider value={{ busy, error, clear }}>
       {temporary && (
         <div className="warning" role="alert">
           Хранилище недоступно. Данные останутся только до обновления страницы.
@@ -136,18 +98,35 @@ function LocalApp({ account, exit }) {
         </div>
       )}
       <div inert={busy}>
-        <Workspace exit={exit} teams={db.teams} school={db.school} update={update} />
+        <Workspace exit={exit} />
       </div>
     </Session.Provider>
   )
 }
 
-function Workspace({ teams, school, update, exit, shared = false }) {
+function Workspace({
+  teams: classTeams,
+  school: classSchool,
+  update: classUpdate,
+  exit,
+  shared = false,
+}) {
+  const db = useWorkspaceStore((s) => s.db)
+  const localUpdate = useWorkspaceStore((s) => s.update)
+  const teams = shared ? classTeams : db.teams
+  const school = shared ? classSchool : db.school
+  const update = shared ? classUpdate : localUpdate
   const latest = useRef(teams)
   latest.current = teams
-  const [teamId, setTeamId] = useState(teams[0].id)
+  const teamId = useWorkspaceStore((s) => s.teamId)
+  const setTeamId = useWorkspaceStore((s) => s.selectTeam)
+  const person = useWorkspaceStore((s) => s.person)
+  const setPerson = useWorkspaceStore((s) => s.selectPerson)
+  const addTask = useWorkspaceStore((s) => s.addTask)
+  const editTask = useWorkspaceStore((s) => s.editTask)
+  const setStatus = useWorkspaceStore((s) => s.setStatus)
+  const removeTask = useWorkspaceStore((s) => s.removeTask)
   const team = teams.find((t) => t.id === teamId) || teams[0]
-  const [person, setPerson] = useState(null)
   const user = team.users.find((u) => u.id === person) || team.users[0]
   const [page, setPage] = useState('overview')
   const [projectId, setProjectId] = useState(null)
@@ -176,9 +155,13 @@ function Workspace({ teams, school, update, exit, shared = false }) {
     setPerson(null)
     go('overview')
   }
-  function patch(changes) {
+  function patch(changes, operation) {
     if (latest.current !== teams) return false
-    return update(teams.map((t) => (t.id === team.id ? { ...t, ...changes } : t)))
+    return update(
+      teams.map((t) => (t.id === team.id ? { ...t, ...changes } : t)),
+      school,
+      operation,
+    )
   }
   function put(key, item) {
     const list = team[key]
@@ -199,27 +182,9 @@ function Workspace({ teams, school, update, exit, shared = false }) {
       ...team.files,
     ]
   }
-  function record(t, text) {
-    return [{ task: t.id, title: t.title, by: user.id, text }, ...team.log].slice(0, 60)
-  }
+  const taskContext = { team, user, patch, attach }
   async function change(t, status, action, text = '', files = []) {
-    const history = [
-      ...t.history,
-      { by: user.id, action, text, date: new Date().toLocaleString('ru') },
-    ]
-    if (
-      await patch({
-        tasks: put('tasks', {
-          ...t,
-          status,
-          history,
-          completed: status === 3 ? t.completed || day() : undefined,
-        }),
-        log: record(t, action),
-        files: attach(files, t.project, t.id, t.history.length),
-      })
-    )
-      show()
+    if (await setStatus(taskContext, t, status, action, text, files)) show()
   }
   function move(t, status) {
     if (status === 2 || status === 3 || t.status === 2 || (t.status === 3 && status !== 1)) {
@@ -508,16 +473,8 @@ function Workspace({ teams, school, update, exit, shared = false }) {
               task={task}
               project={projectId || team.projects[0].id}
               submit={async (t) => {
-                if (
-                  await patch({
-                    tasks: put('tasks', t),
-                    log: record(t, task ? 'Задача изменена' : 'Новая задача'),
-                    files: team.files.map((f) =>
-                      f.task === t.id ? { ...f, project: t.project } : f,
-                    ),
-                  })
-                )
-                  go('board', t.project)
+                const saveTask = task ? editTask : addTask
+                if (await saveTask(taskContext, t)) go('board', t.project)
               }}
             />
           )}
@@ -548,14 +505,7 @@ function Workspace({ teams, school, update, exit, shared = false }) {
                 <button
                   className="danger"
                   onClick={async () => {
-                    if (
-                      await patch({
-                        tasks: team.tasks.filter((t) => t.id !== task.id),
-                        log: team.log.filter((l) => l.task !== task.id),
-                        files: team.files.filter((f) => f.task !== task.id),
-                      })
-                    )
-                      show()
+                    if (await removeTask(taskContext, task.id)) show()
                   }}
                 >
                   Удалить

@@ -11,7 +11,7 @@ import {
   Users,
   Clock3,
 } from 'lucide-react'
-import { account } from '../lib/accounts'
+import { useAuthStore } from '../store/authStore'
 import './welcome.css'
 
 function Preview() {
@@ -53,10 +53,13 @@ function Preview() {
     </div>
   )
 }
-export default function Welcome({ enter }) {
-  const [mode, set] = useState('home'),
-    [busy, wait] = useState(false),
-    [error, warn] = useState('')
+export default function Welcome() {
+  const [mode, set] = useState('home')
+  const busy = useAuthStore((s) => s.loading)
+  const error = useAuthStore((s) => s.error)
+  const warn = useAuthStore((s) => s.clearError)
+  const signIn = useAuthStore((s) => s.signIn)
+  const enter = useAuthStore((s) => s.login)
   const register = mode === 'signup',
     home = mode === 'home'
   function go(next) {
@@ -69,15 +72,7 @@ export default function Welcome({ enter }) {
   async function submit(e) {
     e.preventDefault()
     if (busy) return
-    wait(true)
-    warn('')
-    try {
-      enter(await account(new FormData(e.currentTarget), register))
-    } catch (err) {
-      warn(err instanceof DOMException ? 'Разрешите хранение данных в браузере.' : err.message)
-    } finally {
-      wait(false)
-    }
+    await signIn(new FormData(e.currentTarget), register)
   }
   return (
     <div className="welcome">

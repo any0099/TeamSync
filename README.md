@@ -140,3 +140,12 @@ Workspace
 | --- | --- | --- |
 | Анатолий Хорт · [any0099](https://github.com/any0099) | React, состояние приложения, логика доски и обработка форм | [Поиск и фильтрация задач](https://github.com/any0099/TeamSync/pull/1) |
 | Владислав Медведев · [ExecuteCake](https://github.com/ExecuteCake) | UI/UX, макеты, вёрстка и мобильная адаптация | [Карточки задач и адаптивная вёрстка](https://github.com/any0099/TeamSync/pull/2) |
+
+## Состояние приложения · №7
+
+- `src/store/authStore.js` — пользователь, состояние входа и ошибка. Действия `signIn`, `login` и `logout` управляют сессией. Zustand persist сохраняет пользователя без пароля.
+- `src/store/workspaceStore.js` — команды, проекты, задачи, файлы и задания, текущая команда и участник. Действия `addTask`, `editTask`, `removeTask` и `setStatus` обновляют задачу вместе с журналом и вложениями. В режиме практикума запись идёт через его сервер.
+- Поля форм, раскрытое меню, запрос поиска и фильтры доски остаются в компонентах. Для чтения общих данных используются селекторы Zustand.
+- Компоненты и страницы именуются в PascalCase, функции и переменные — в camelCase, хуки начинаются с use. Файлы хранилищ оканчиваются на Store.js. В `src/services` размещаются функции запросов, в `src/data` — тестовые данные.
+
+[Часть А · Трекер задач](https://github.com/any0099/TeamSync/tree/lab7-sample) · [Код хранилища](https://github.com/any0099/TeamSync/blob/lab7-sample/react-app/src/store/tasksStore.js) · [Снимок компонента](https://github.com/any0099/TeamSync/blob/lab7-sample/evidence/07-store.png)
