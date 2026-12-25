@@ -1,4 +1,5 @@
 import { Session } from './lib/session'
+import Welcome from './pages/Welcome'
 import Shared from './pages/Shared'
 import { BookOpen, BarChart3, UserRoundSearch, Presentation, GitBranch } from 'lucide-react'
 import { normalize, authors } from './lib/education'
@@ -62,9 +63,15 @@ const titles = {
   remove: 'Удаление задачи',
 }
 export default function App() {
-  return document.body.dataset.classroom === 'yes' ? <Shared Workspace={Workspace} /> : <LocalApp />
+  const [account, enter] = useState(null)
+  if (document.body.dataset.classroom !== 'yes' && !account) return <Welcome enter={enter} />
+  return document.body.dataset.classroom === 'yes' ? (
+    <Shared Workspace={Workspace} />
+  ) : (
+    <LocalApp account={account} exit={() => enter(null)} />
+  )
 }
-function LocalApp() {
+function LocalApp({ account, exit }) {
   const revision = useRef(0)
   const saving = useRef(false)
   const [busy, wait] = useState(false)
@@ -73,15 +80,19 @@ function LocalApp() {
   const [error, setError] = useState('')
   useEffect(() => {
     let active = true
-    load()
+    load(account.scope)
       .then((result) => {
         if (!active) return
         revision.current = result.revision
-        setDB(normalize(result.data || [initialTeam()]))
+        setDB(
+          normalize(
+            result.data || [account.scope ? newTeam('Моя команда', account.name) : initialTeam()],
+          ),
+        )
       })
       .catch(() => {
         if (!active) return
-        setDB(normalize([initialTeam()]))
+        setDB(normalize([account.scope ? newTeam('Моя команда', account.name) : initialTeam()]))
         markTemporary(true)
       })
     return () => {
@@ -96,7 +107,7 @@ function LocalApp() {
     setError('')
     const data = { teams, school }
     try {
-      if (!temporary) revision.current = await save(data, revision.current)
+      if (!temporary) revision.current = await save(data, revision.current, account.scope)
       setDB(data)
       return true
     } catch (error) {
@@ -125,13 +136,13 @@ function LocalApp() {
         </div>
       )}
       <div inert={busy}>
-        <Workspace teams={db.teams} school={db.school} update={update} />
+        <Workspace exit={exit} teams={db.teams} school={db.school} update={update} />
       </div>
     </Session.Provider>
   )
 }
 
-function Workspace({ teams, school, update, shared = false }) {
+function Workspace({ teams, school, update, exit, shared = false }) {
   const latest = useRef(teams)
   latest.current = teams
   const [teamId, setTeamId] = useState(teams[0].id)
@@ -177,7 +188,14 @@ function Workspace({ teams, school, update, shared = false }) {
   }
   function attach(files, project, task, entry) {
     return [
-      ...files.map((file) => ({ id: uid(), file, by: user.id, project, task, entry })),
+      ...files.map((file) => ({
+        id: uid(),
+        file,
+        by: user.id,
+        project,
+        task,
+        entry,
+      })),
       ...team.files,
     ]
   }
@@ -447,6 +465,11 @@ function Workspace({ teams, school, update, shared = false }) {
                   {u.id === user.id && <Check />}
                 </button>
               ))}
+              {exit && (
+                <button className="outline" onClick={exit}>
+                  Выйти на главную
+                </button>
+              )}
             </>
           )}
           {kind === 'team' && (
@@ -462,7 +485,11 @@ function Workspace({ teams, school, update, shared = false }) {
             <PersonForm
               member={team.users.find((u) => u.id === modal.id)}
               submit={async (data) => {
-                if (await patch({ users: modal.id ? put('users', data) : [...team.users, data] }))
+                if (
+                  await patch({
+                    users: modal.id ? put('users', data) : [...team.users, data],
+                  })
+                )
                   show()
               }}
             />

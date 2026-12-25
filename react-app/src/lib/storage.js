@@ -2,9 +2,9 @@
 // Старые базы без ключа revision начинаются с версии 0.
 export class StaleData extends Error {}
 
-function transaction(mode, action) {
+function transaction(mode, action, scope = '') {
   return new Promise((resolve, reject) => {
-    const open = indexedDB.open('devpoint-teamflow-6', 1)
+    const open = indexedDB.open('devpoint-teamflow-6' + scope, 1)
     open.onupgradeneeded = () => open.result.createObjectStore('local')
     open.onerror = () => reject(open.error)
     open.onsuccess = () => {
@@ -32,15 +32,23 @@ function transaction(mode, action) {
     }
   })
 }
-export const load = () =>
-  transaction('readonly', (store, revision) => {
-    const request = store.get('teams')
-    return () => ({ data: request.result, revision })
-  })
-export const save = (data, expected) =>
-  transaction('readwrite', (store, revision) => {
-    if (revision !== expected) throw new StaleData()
-    store.put(data, 'teams')
-    store.put(revision + 1, 'revision')
-    return () => revision + 1
-  })
+export const load = (scope) =>
+  transaction(
+    'readonly',
+    (store, revision) => {
+      const request = store.get('teams')
+      return () => ({ data: request.result, revision })
+    },
+    scope,
+  )
+export const save = (data, expected, scope) =>
+  transaction(
+    'readwrite',
+    (store, revision) => {
+      if (revision !== expected) throw new StaleData()
+      store.put(data, 'teams')
+      store.put(revision + 1, 'revision')
+      return () => revision + 1
+    },
+    scope,
+  )

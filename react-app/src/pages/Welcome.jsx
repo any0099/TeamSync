@@ -1,0 +1,209 @@
+import { useState } from 'react'
+import {
+  ArrowRight,
+  ArrowLeft,
+  Check,
+  GraduationCap,
+  Layers,
+  ChartPie,
+  FileCheck2,
+  Play,
+  Users,
+  Clock3,
+} from 'lucide-react'
+import { account } from '../lib/accounts'
+import './welcome.css'
+
+function Preview() {
+  return (
+    <div className="sampleBoard">
+      <div className="boardHead">
+        <span>
+          <Layers size={20} /> Командный проект
+        </span>
+        <strong>DevPoint</strong>
+      </div>
+      <div className="boardLine">
+        <b>Разработка сайта</b>
+        <span>3 из 4 задач</span>
+      </div>
+      <div className="meter">
+        <div />
+      </div>
+      {[
+        'Собрать макет в Figma',
+        'Сверстать доску задач',
+        'Проверить фильтры',
+        'Подготовить защиту',
+      ].map((title, i) => (
+        <div className="exampleTask" key={title}>
+          <span className={i === 3 ? 'pending' : ''}>
+            {i === 3 ? <Clock3 size={17} /> : <Check size={17} />}
+          </span>
+          {title}
+          <b>{i % 2 ? 'АХ' : 'ВМ'}</b>
+        </div>
+      ))}
+      <div className="boardLine">
+        <span>
+          <Users size={17} /> 2 участника
+        </span>
+        <strong>Готово на 75%</strong>
+      </div>
+    </div>
+  )
+}
+export default function Welcome({ enter }) {
+  const [mode, set] = useState('home'),
+    [busy, wait] = useState(false),
+    [error, warn] = useState('')
+  const register = mode === 'signup',
+    home = mode === 'home'
+  function go(next) {
+    if (!busy) {
+      warn('')
+      set(next)
+      window.scrollTo(0, 0)
+    }
+  }
+  async function submit(e) {
+    e.preventDefault()
+    if (busy) return
+    wait(true)
+    warn('')
+    try {
+      enter(await account(new FormData(e.currentTarget), register))
+    } catch (err) {
+      warn(err instanceof DOMException ? 'Разрешите хранение данных в браузере.' : err.message)
+    } finally {
+      wait(false)
+    }
+  }
+  return (
+    <div className="welcome">
+      <div className="guestBar">
+        <button className="brandGuest" onClick={() => go('home')}>
+          <svg width="35" height="35" viewBox="0 0 34 34">
+            <rect width="34" height="34" rx="10" fill="#6056e9" />
+            <path d="M7 9h20l-4 5H7zm6 7h10l-4 5h-6zm0 7h6l-4 4h-2z" fill="#fff" />
+          </svg>
+          TeamSync
+        </button>
+        {home ? (
+          <div>
+            <button onClick={() => go('login')}>Войти</button>
+            <button className="guestPrimary" onClick={() => go('signup')}>
+              Регистрация
+            </button>
+          </div>
+        ) : (
+          <button onClick={() => go('home')}>
+            <ArrowLeft size={17} />
+            На главную
+          </button>
+        )}
+      </div>
+      {home ? (
+        <main className="guestMain">
+          <div className="guestHero">
+            <div>
+              <span className="guestTag">
+                <GraduationCap size={19} /> Для студенческих команд
+              </span>
+              <h1>
+                Один проект.
+                <br />
+                <em>Одна команда.</em>
+              </h1>
+              <p>
+                Распределяйте задачи, собирайте файлы и показывайте преподавателю, что сделал каждый
+                участник.
+              </p>
+              <div className="guestActions">
+                <button className="guestPrimary" onClick={() => go('signup')}>
+                  Создать аккаунт <ArrowRight size={18} />
+                </button>
+                <button onClick={() => enter({ scope: '' })}>
+                  <Play size={16} />
+                  Открыть демо
+                </button>
+              </div>
+            </div>
+            <div className="guestArt">
+              <Preview />
+            </div>
+          </div>
+          <div className="guestFeatures">
+            {[
+              [Layers, 'Доска задач', 'Назначайте исполнителей и следите за сроками.'],
+              [FileCheck2, 'Сдача работ', 'Сохраняйте версии файлов и получайте отзывы.'],
+              [ChartPie, 'Вклад участников', 'Смотрите, кто за что отвечал, в общем отчёте.'],
+            ].map(([Icon, title, desc]) => (
+              <div key={title}>
+                <Icon />
+                <h2>{title}</h2>
+                <p>{desc}</p>
+              </div>
+            ))}
+          </div>
+        </main>
+      ) : (
+        <main className="guestAuth">
+          <form key={mode} onSubmit={submit}>
+            <h1>{register ? 'Регистрация' : 'Вход в TeamSync'}</h1>
+            <p>Локальный профиль хранится в этом браузере. Используйте учебный пароль.</p>
+            {register && (
+              <label>
+                Имя и фамилия
+                <input
+                  required
+                  name="name"
+                  autoComplete="name"
+                  maxLength={60}
+                  placeholder="Алексей Петров"
+                />
+              </label>
+            )}
+            <label>
+              Электронная почта
+              <input
+                type="email"
+                name="email"
+                autoComplete="email"
+                required
+                maxLength={254}
+                placeholder="student@example.com"
+              />
+            </label>
+            <label>
+              Пароль
+              <input
+                type="password"
+                name="password"
+                required
+                minLength={8}
+                maxLength={128}
+                autoComplete={register ? 'new-password' : 'current-password'}
+                placeholder="Не менее 8 символов"
+              />
+            </label>
+            {error && <p role="alert">{error}</p>}
+            <button disabled={busy} className="guestPrimary">
+              {busy ? 'Подождите…' : register ? 'Создать аккаунт' : 'Войти'}
+            </button>
+            <div>
+              {register ? 'Уже есть аккаунт?' : 'Нет аккаунта?'}{' '}
+              <button
+                disabled={busy}
+                type="button"
+                onClick={() => go(register ? 'login' : 'signup')}
+              >
+                {register ? 'Войти' : 'Зарегистрироваться'}
+              </button>
+            </div>
+          </form>
+        </main>
+      )}
+    </div>
+  )
+}
