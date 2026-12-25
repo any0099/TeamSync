@@ -1,20 +1,22 @@
 import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
-
+import { loginRequest } from '../services/api'
 export const useAuthStore = create(
   persist(
     (set) => ({
       user: null,
       error: '',
       loading: false,
-      login: (user) => set({ user, error: '' }),
       signIn: async (login, password) => {
-        if (login.trim() !== 'demo' || password !== 'demo123') {
-          set({ error: 'Неверный логин или пароль' })
+        set({ loading: true, error: '' })
+        try {
+          const { user } = await loginRequest(login.trim(), password)
+          set({ user, loading: false })
+          return true
+        } catch (e) {
+          set({ error: e.message, loading: false })
           return false
         }
-        set({ user: { name: 'Демо Пользователь' }, error: '' })
-        return true
       },
       logout: () => set({ user: null, error: '' }),
     }),
