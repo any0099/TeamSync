@@ -90,7 +90,6 @@ export function initialTeam() {
       owner: 'a',
       helpers: ['b'],
       description: '',
-      points: 3,
       status: 0,
       priority: 1,
       due: '',

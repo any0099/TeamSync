@@ -1,3 +1,4 @@
+import { Invite } from './Invites'
 import { Session } from '../lib/session'
 import { readAttachment, uploadLimit } from '../lib/uploads'
 import { useContext, useState } from 'react'
@@ -114,7 +115,7 @@ export function PersonForm({ member, isTeam = false, submit }) {
     </form>
   )
 }
-export function TaskForm({ task: t, project, team, user, submit }) {
+export function TaskForm({ task: t, project, team, user, submit, canInvite }) {
   const [owner, setOwner] = useState(t?.owner || user.id)
   return (
     <form
@@ -128,7 +129,6 @@ export function TaskForm({ task: t, project, team, user, submit }) {
           title: data.title.trim(),
           description: data.description.trim(),
           priority: +data.priority,
-          points: +data.points,
           helpers: new FormData(e.currentTarget)
             .getAll('helpers')
             .filter((id) => id !== data.owner),
@@ -162,7 +162,7 @@ export function TaskForm({ task: t, project, team, user, submit }) {
           ))}
         </select>
       </label>
-      {team.users.length > 1 && (
+      {(team.users.length > 1 || canInvite) && (
         <fieldset>
           <legend>Соисполнители</legend>
           {team.users
@@ -178,16 +178,9 @@ export function TaskForm({ task: t, project, team, user, submit }) {
                 {u.name}
               </label>
             ))}
+          {canInvite && <Invite team={team}/>}
         </fieldset>
       )}
-      <label>
-        Сложность в баллах (1–8)
-        <select name="points" defaultValue={t?.points || 1}>
-          {[1, 2, 3, 4, 5, 6, 7, 8].map((n) => (
-            <option key={n}>{n}</option>
-          ))}
-        </select>
-      </label>
       <div className="pair">
         <DueField label="Выполнить до" initial={t?.due} />
         <label>
@@ -345,9 +338,8 @@ export function TaskDetails({ team, task: t, edit, remove, change }) {
         {owner.name} · {priorities[t.priority]} приоритет
       </div>
       <p>
-        Сложность · {t.points || 1} из 8{' '}
         {t.helpers?.length > 0 &&
-          ' · Вместе с ' +
+          'Соисполнители — ' +
             team.users
               .filter((u) => t.helpers.includes(u.id))
               .map((u) => u.name)

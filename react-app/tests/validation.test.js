@@ -19,15 +19,12 @@ test('Срок необязателен. Указанная дата должн�
   ])
     assert.equal(validDate(value), false)
 })
-test('Начальная команда, баллы, соисполнители и проверка журнала', () => {
+test('Начальная команда, соисполнители и проверка журнала', () => {
   const t = initialTeam()
   const data = normalize([t])
   assert.equal(t.projects.length, 1)
   assert.equal(t.tasks.length, 1)
-  for (let points = 1; points <= 8; points++) {
-    t.tasks[0].points = points
-    assert.ok(valid(data))
-  }
+  assert.ok(valid(data))
   t.tasks[0].helpers = ['bad-id']
   assert.ok(!valid(data))
   t.tasks[0].helpers = []

@@ -133,7 +133,7 @@ function Connection({ project, team, patch, go }) {
         <>
           <div className="block card">
             <h2>{git.repo}</h2>
-            <small>Снимок от {dateTime(git.time)} · Не влияет на баллы</small>
+            <small>Снимок от {dateTime(git.time)} · Не влияет на долю участия</small>
             <div className="scroll">
               <table>
                 <thead>

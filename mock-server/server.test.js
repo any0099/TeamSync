@@ -88,10 +88,6 @@ test(
       { title: '   ' },
       { due: '123231-01-01' },
       { due: '2027-02-29' },
-      { points: 0 },
-      { points: 1.5 },
-      { points: '2' },
-      { points: 9 },
       { project: 'unknown' },
       { description: 'x'.repeat(2001) },
       { title: 'x'.repeat(101) },
@@ -113,7 +109,7 @@ test(
     assert.equal((await api('/tasks/check')).status, 1)
     const second = await api(path + '/t2', 'PATCH', {
       revision: changed.revision,
-      data: { task: { priority: 2, points: 6, due: '2028-02-29' }, files: [] },
+      data: { task: { priority: 2, due: '2028-02-29' }, files: [] },
     })
     assert.equal(second.data.teams[0].files.length, 1)
     const download = '/files/' + changed.data.teams[0].files[0].file.__blob
@@ -131,9 +127,57 @@ test(
     await api('/tasks', 'GET', null, 401)
     token = demoToken
     await api(edit, 'DELETE', { revision: second.revision, data: {} })
-    assert.equal((await api('/tasks/t2')).points, 6)
+    assert.equal((await api('/tasks/t2')).priority, 2)
     await api(edit, 'DELETE', { revision: second.revision + 1, data: {} }, 404)
     await api('/tasks/check', 'GET', null, 404)
     await api(download, 'GET', null, 404)
+    // Two accounts, two host teams. Only the invited team can be accessed.
+    const host = await api('/state')
+    const privateTeam = { ...host.data.teams[0], id: 'private', tasks: [], files: [], log: [] }
+    host.data.teams.push(privateTeam)
+    await api('/state', 'PUT', host)
+    const issue = () => api('/teams/devpoint/invitations', 'POST', null, 201)
+    const cancelled = await issue()
+    await api('/invitations/cancel', 'POST', cancelled, 204)
+    await api('/invitations/accept', 'POST', cancelled, 410)
+    const invite = await issue()
+    await api('/invitations/accept', 'POST', invite, 409)
+    token = (await api('/login', 'POST', account)).token
+    const personal = await api('/state')
+    assert.equal((await api('/invitations/preview', 'POST', invite)).name, team.name)
+    await api('/invitations/accept', 'POST', invite, 204)
+    await api('/invitations/accept', 'POST', invite, 410)
+    const shared = await api('/state')
+    assert.equal(shared.data.teams.length, 1)
+    assert.equal(shared.data.teams[0].users.at(-1).id, shared.guest)
+    assert.equal(shared.data.teams[0].users.at(-1).name, account.name)
+    assert.equal(shared.data.school.jobs.length, 0)
+    assert.ok(!shared.grants)
+    await api('/teams/private/tasks', 'GET', null, 404)
+    await api('/teams/devpoint/invitations', 'POST', null, 403)
+    await api('/switch', 'POST', { person: 'wrong' }, 403)
+    const denied = structuredClone(shared)
+    denied.data.teams[0].users.pop()
+    await api('/state', 'PUT', denied, 403)
+    const saved = await api(path + '/t2', 'PATCH', {
+      revision: shared.revision,
+      data: { task: { status: 1 } },
+    })
+    assert.equal(saved.data.teams.length, 1)
+    await api('/switch', 'POST', { person: null }, 204)
+    assert.deepEqual(await api('/state'), personal)
+    token = demoToken
+    const assigned = await api('/state')
+    assert.equal(assigned.data.teams.length, 2)
+    assert.equal(assigned.data.teams[0].tasks[0].status, 1)
+    assigned.data.teams[0].tasks[0].helpers.push(shared.guest)
+    await api('/state', 'PUT', assigned)
+    await stop()
+    await start()
+    token = (await api('/login', 'POST', account)).token
+    const joined = await api('/memberships')
+    assert.deepEqual(joined, [{ id: shared.guest, name: team.name }])
+    await api('/switch', 'POST', { person: joined[0].id }, 204)
+    assert.ok((await api('/tasks/t2')).helpers.includes(shared.guest))
   },
 )

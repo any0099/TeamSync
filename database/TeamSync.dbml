@@ -66,13 +66,11 @@ Table tasks [headercolor: #6356b9] {
   description text
   status smallint [not null, default: 0, note: '0 — в планах, 1 — в работе, 2 — на проверке, 3 — готово']
   priority smallint [not null, default: 1, note: '0 — низкий, 1 — средний, 2 — высокий']
-  points smallint [not null, default: 1]
   due_date date
   completed_on date
   checks {
     `status BETWEEN 0 AND 3`
     `priority BETWEEN 0 AND 2`
-    `points > 0`
   }
 }
 

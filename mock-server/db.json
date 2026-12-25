@@ -43,7 +43,6 @@
       "tasks": [
         {
           "id": "t2",
-          "points": 3,
           "helpers": [
             "b"
           ],

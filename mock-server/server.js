@@ -1,3 +1,4 @@
+import { invitations, mergeTeam, view } from './invitations.js'
 import express from 'express'
 import { randomBytes, scrypt, timingSafeEqual } from 'node:crypto'
 import { promisify } from 'node:util'
@@ -57,6 +58,8 @@ app.post(['/login', '/register'], express.json({ limit: '4kb' }), async (req, re
   const file = join(root, 'accounts.json')
   const accounts = () => (existsSync(file) ? JSON.parse(readFileSync(file, 'utf8')) : [])
   let user = users.find((u) => u.login === id)
+  if (user && req.socket.remoteAddress !== req.socket.localAddress)
+    return fail(res, 403, 'С другого устройства используйте свой аккаунт или зарегистрируйтесь.')
   if (req.path.toLowerCase().replace(/\/$/, '') === '/register') {
     if (
       typeof name !== 'string' ||
@@ -97,14 +100,18 @@ app.use((req, res, next) => {
     sessions.delete(token)
     return res.sendStatus(204)
   }
+  req.session = session
   req.space = workspace(session.user)
   next()
 })
 
-app.get('/state', (req, res) => res.json(req.space.record))
-app.get('/teams', (req, res) => res.json(req.space.record.data.teams))
-app.get('/school', (req, res) => res.json(req.space.record.data.school))
+invitations(app, root, workspace)
+app.get('/state', (req, res) => res.json(view(req)))
+app.get('/teams', (req, res) => res.json(view(req).data.teams))
+app.get('/school', (req, res) => res.json(view(req).data.school))
 app.get('/files/:id', (req, res) => {
+  if (req.grant && !view(req).data.teams[0].files.some((f) => f.file.__blob === req.params.id))
+    return fail(res, 404, 'Вложение не найдено.')
   const file = req.space.storage.lookup(req.params.id)
   if (!file) return fail(res, 404, 'Вложение не найдено.')
   res
@@ -114,7 +121,7 @@ app.get('/files/:id', (req, res) => {
 })
 for (const key of ['tasks', 'users', 'projects', 'files']) {
   app.get(['/' + key, '/teams/:teamId/' + key], (req, res) => {
-    const selected = req.space.record.data.teams.filter(
+    const selected = view(req).data.teams.filter(
       (t) => !req.params.teamId || t.id === req.params.teamId,
     )
     if (!selected.length) return fail(res, 404, 'Команда не найдена.')
@@ -125,8 +132,8 @@ for (const key of ['tasks', 'users', 'projects', 'files']) {
   })
 }
 app.get('/tasks/:id', (req, res) => {
-  const item = req.space.record.data.teams
-    .flatMap((t) => t.tasks)
+  const item = view(req)
+    .data.teams.flatMap((t) => t.tasks)
     .find((t) => t.id === req.params.id)
   if (!item) return fail(res, 404, 'Задача не найдена.')
   res.json(item)
@@ -136,7 +143,7 @@ app.get('/tasks/:id', (req, res) => {
 async function update(req, res) {
   const { revision, data, uploads } = await readUpdate(req)
   const space = req.space
-  const old = space.record
+  const old = view(req)
   if (revision !== old.revision)
     return fail(res, 409, 'Данные уже изменены. Обновите страницу и повторите действие.')
   let next = data
@@ -164,8 +171,6 @@ async function update(req, res) {
       if (!team.projects.some((p) => p.id === task.project))
         return fail(res, 400, 'Выберите проект команды.')
       if (typeof task.title === 'string') task.title = task.title.trim()
-      if (!Number.isInteger(task.points) || task.points < 1 || task.points > 8)
-        return fail(res, 400, 'Укажите сложность от 1 до 8 баллов.')
       if (!id || task.id !== id || typeof task.title !== 'string' || !task.title.trim())
         return fail(res, 400, 'Укажите название задачи.')
       if (![0, 1, 2].includes(task.priority))
@@ -192,13 +197,17 @@ async function update(req, res) {
     next.teams.some((t) => Array.isArray(t?.projects) && t.projects.some((p) => !validDate(p?.due)))
   )
     return fail(res, 400, 'Проверьте дату завершения проекта. Допустимы годы с 2000 по 2100.')
+  if (req.grant) {
+    next = mergeTeam(req, next, uploads)
+    if (!next) return fail(res, 403, 'Можно менять только проекты своей команды.')
+  }
   if (!valid(next)) return fail(res, 400, 'Проверьте поля и связи объектов.')
-  const record = { revision: revision + 1, data: next }
+  const record = { ...space.record, revision: revision + 1, data: next }
   if (Buffer.byteLength(JSON.stringify(record)) > 4 * 1024 * 1024)
     return fail(res, 413, 'Слишком большой объём данных.')
   space.storage.commit(record, uploads)
   space.record = record
-  res.status(req.method === 'POST' ? 201 : 200).json(record)
+  res.status(req.method === 'POST' ? 201 : 200).json(view(req))
 }
 
 app.put('/state', update)
@@ -215,6 +224,17 @@ app.use((error, req, res, next) => {
   console.error(error.message)
   fail(res, 500, 'Ошибка сервера. Повторите попытку.')
 })
-const server = app.listen(Number(process.env.PORT ?? 3001), '127.0.0.1', () =>
-  console.log('TeamSync API http://127.0.0.1:' + server.address().port),
-)
+export function launch(port, host) {
+  const site = express()
+  const folder = fileURLToPath(new URL('../site/', import.meta.url))
+  site.use('/api', app)
+  site.use(express.static(folder))
+  site.get(/.*/, (_, res) => res.sendFile(join(folder, 'index.html')))
+  return site.listen(port, host)
+}
+
+if (process.argv[1] === fileURLToPath(import.meta.url)) {
+  const server = app.listen(Number(process.env.PORT ?? 3001), '127.0.0.1', () =>
+    console.log('TeamSync API http://127.0.0.1:' + server.address().port),
+  )
+}

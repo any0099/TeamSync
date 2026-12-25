@@ -1,3 +1,4 @@
+import { Invite, JoinedTeams, Join } from './components/Invites'
 import {
   Link,
   Routes,
@@ -97,6 +98,7 @@ export default function App() {
   }
   return (
     <Routes>
+      <Route path="/join" element={<Join />} />
       <Route
         path="/"
         element={account ? <Navigate replace to="/overview" /> : <Welcome mode="home" />}
@@ -178,6 +180,9 @@ function Workspace({
 }) {
   const db = useWorkspaceStore((s) => s.db)
   const remote = useWorkspaceStore((s) => s.account?.remote)
+  const guest = useWorkspaceStore((s) => s.guest)
+  const refreshMembers = useWorkspaceStore((s) => s.refreshMembers)
+  const canInvite = remote && !shared && !guest
   const localUpdate = useWorkspaceStore((s) => s.update)
   const teams = shared ? classTeams : db.teams
   const school = shared ? classSchool : db.school
@@ -221,6 +226,19 @@ function Workspace({
   const project = team.projects.find((p) => p.id === projectId)
   const task = team.tasks.find((t) => t.id === modal.id)
   const kind = modal.kind
+  useEffect(() => {
+    if (!canInvite || (page !== 'people' && kind !== 'task')) return
+    const refresh = () => {
+      if (!document.hidden) refreshMembers().catch(() => {})
+    }
+    refresh()
+    const timer = setInterval(refresh, 4000)
+    window.addEventListener('focus', refresh)
+    return () => {
+      clearInterval(timer)
+      window.removeEventListener('focus', refresh)
+    }
+  }, [canInvite, page, kind, refreshMembers])
   const match = (value) => value.toLowerCase().includes(query.trim().toLowerCase())
   function go(next, id = null) {
     if (shared) {
@@ -290,6 +308,8 @@ function Workspace({
     ((route === 'details' && !detail) || (params.projectId && !project))
   )
     return <NotFound />
+  const restricted = (id) => guest && ['study', 'teacher', 'recruiting'].includes(id)
+  if (restricted(page)) return <Navigate to="/overview" replace />
   const props = { team, user, show, go }
   const edu = {
     ...props,
@@ -319,7 +339,7 @@ function Workspace({
         </button>
         <nav className="primaryNav">
           {Object.entries(pages)
-            .filter(([id]) => !shared || id !== 'teacher')
+            .filter(([id]) => (!shared || id !== 'teacher') && !restricted(id))
             .map(([id, [label, Icon]]) =>
               shared ? (
                 <button
@@ -425,11 +445,21 @@ function Workspace({
             <>
               <div className="between heading">
                 <h1>Участники</h1>
-                <Add onClick={() => show('person')}>Добавить участника</Add>
+                {!guest && <Add onClick={() => show('person')}>Добавить участника</Add>}
               </div>
+              {canInvite && (
+                <div className="card invitePanel">
+                  <Invite team={team} />
+                </div>
+              )}
               <div className="card list">
                 {team.users.map((u) => (
-                  <button className="entry" key={u.id} onClick={() => show('person', u.id)}>
+                  <button
+                    className="entry"
+                    key={u.id}
+                    disabled={!!guest}
+                    onClick={() => show('person', u.id)}
+                  >
                     <Avatar user={u} />
                     <div>
                       <strong>{u.name}</strong>{' '}
@@ -442,7 +472,7 @@ function Workspace({
                         }
                       </small>
                     </div>
-                    <Pencil />
+                    {!guest && <Pencil />}
                   </button>
                 ))}
               </div>
@@ -519,41 +549,47 @@ function Workspace({
           )}
           {kind === 'teams' && (
             <>
-              {teams.map((t) => (
-                <button className="entry" key={t.id} onClick={() => switchTeam(t.id)}>
-                  {t.name}
-                  {team.id === t.id && <Check />}
-                </button>
-              ))}
-              <Add onClick={() => show('team')}>Новая команда</Add>
+              {!guest &&
+                teams.map((t) => (
+                  <button className="entry" key={t.id} onClick={() => switchTeam(t.id)}>
+                    {t.name}
+                    {team.id === t.id && <Check />}
+                  </button>
+                ))}
+              {remote && !shared && <JoinedTeams guest={guest} />}
+              {!guest && <Add onClick={() => show('team')}>Новая команда</Add>}
             </>
           )}
           {kind === 'profile' && (
             <>
               <p>
-                {shared
-                  ? 'Выберите участника команды.'
-                  : remote
+                {guest
+                  ? 'Ваш профиль в команде'
+                  : shared
                     ? 'Выберите участника команды.'
-                    : 'Локальные профили для демонстрации работы команды.'}
+                    : remote
+                      ? 'Выберите участника команды.'
+                      : 'Локальные профили для демонстрации работы команды.'}
               </p>
-              {team.users.map((u) => (
-                <button
-                  key={u.id}
-                  className="entry"
-                  onClick={() => {
-                    setPerson(u.id)
-                    show()
-                  }}
-                >
-                  <Avatar user={u} />
-                  <div>
-                    {u.name}
-                    <small>{u.role}</small>
-                  </div>
-                  {u.id === user.id && <Check />}
-                </button>
-              ))}
+              {team.users
+                .filter((u) => !guest || u.id === guest)
+                .map((u) => (
+                  <button
+                    key={u.id}
+                    className="entry"
+                    onClick={() => {
+                      setPerson(u.id)
+                      show()
+                    }}
+                  >
+                    <Avatar user={u} />
+                    <div>
+                      {u.name}
+                      <small>{u.role}</small>
+                    </div>
+                    {u.id === user.id && <Check />}
+                  </button>
+                ))}
               {exit && (
                 <button className="outline" onClick={exit}>
                   Выйти
@@ -593,6 +629,7 @@ function Workspace({
           )}
           {kind === 'task' && (
             <TaskForm
+              canInvite={canInvite}
               {...props}
               task={task}
               project={projectId || team.projects[0].id}

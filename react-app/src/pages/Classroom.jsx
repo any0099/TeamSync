@@ -154,7 +154,7 @@ function Submission({ team, job, target, teacher, user, course, update }) {
             <summary>Вклад на момент сдачи</summary>
             {v.snapshot.rows.map((r, j) => (
               <p key={j}>
-                {r.name} · {number(r.points)} б. · {number(r.share)}%
+                {r.name} · {number(r.share)}%
               </p>
             ))}
             {v.snapshot.tasks.map((t, j) => (

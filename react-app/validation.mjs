@@ -82,10 +82,7 @@ export function valid(data) {
             validDate(task.completed) &&
             description(task.description) &&
             helpers(t, task) &&
-            [0, 1, 2].includes(task.priority) &&
-            Number.isInteger(task.points) &&
-            task.points >= 1 &&
-            task.points <= 8,
+            [0, 1, 2].includes(task.priority),
         ) &&
         list(t.files) &&
         t.files.every(

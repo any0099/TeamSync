@@ -4,7 +4,7 @@ import { normalize, stats, snapshot, stateOf } from '../src/lib/education.js'
 import { initialTeam } from '../src/data/team.js'
 import { collect, validate, repository } from '../src/lib/github.js'
 
-test('Баллы делятся между участниками, повторный id не удваивает долю', () => {
+test('Совместные задачи делятся между участниками, повторный id не удваивает долю', () => {
   const t = initialTeam()
   t.tasks = [
     { project: 'p', owner: 'a', helpers: ['b', 'a'], status: 3, points: 5 },
@@ -12,18 +12,20 @@ test('Баллы делятся между участниками, повтор�
     { project: 'q', owner: 'b', status: 3, points: 3 },
   ]
   const s = stats(t, 'p')
-  assert.equal(s.total, 5)
-  assert.deepEqual(
-    s.rows.map((x) => x.points),
-    [2.5, 2.5],
-  )
+  assert.equal(s.total, 1)
   assert.deepEqual(
     s.rows.map((x) => x.share),
     [50, 50],
   )
+  t.tasks.push({ project: 'p', owner: 'a', status: 3 })
+  assert.deepEqual(
+    stats(t, 'p').rows.map((r) => r.share),
+    [75, 25],
+  )
+  t.tasks.pop()
   const snap = snapshot(t, 'p')
   t.tasks[0].status = 1
-  assert.equal(snap.total, 5)
+  assert.equal(snap.total, 1)
   assert.equal(stats(t, 'p').rows[0].share, 0)
 })
 test('Старое хранилище сохраняет команды и файлы', () => {
