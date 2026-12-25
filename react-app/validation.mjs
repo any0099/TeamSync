@@ -1,9 +1,43 @@
+export function validDate(value) {
+  if (value === undefined || value === '') return true
+  if (
+    typeof value !== 'string' ||
+    !/^\d{4}-\d{2}-\d{2}$/.test(value) ||
+    value < '2000-01-01' ||
+    value > '2100-12-31'
+  )
+    return false
+  const d = new Date(value + 'T00:00:00Z')
+  return Number.isFinite(d.getTime()) && d.toISOString().slice(0, 10) === value
+}
+const text = (value, max = 100) =>
+  typeof value === 'string' && value.trim().length > 0 && value.length <= max
+const description = (value) =>
+  value === undefined || (typeof value === 'string' && value.length <= 2000)
+function helpers(team, task) {
+  const ids = task.helpers === undefined ? [] : task.helpers
+  return (
+    Array.isArray(ids) &&
+    new Set(ids).size === ids.length &&
+    ids.every((id) => id !== task.owner && team.users.some((u) => u.id === id))
+  )
+}
+function validSubmission(v) {
+  if (!text(v?.by) || !Array.isArray(v.files) || typeof v.text !== 'string' || v.text.length > 4000)
+    return false
+  if (v.link && (!text(v.link, 2048) || !URL.canParse(v.link) || !/^https?:\/\//i.test(v.link)))
+    return false
+  if (!v.link && !v.text.trim() && !v.files.length) return false
+  if (v.grade != null && (![2, 3, 4, 5].includes(v.grade) || !v.reviewed)) return false
+  return Array.isArray(v.snapshot?.rows) && Array.isArray(v.snapshot?.tasks)
+}
 export function valid(data) {
+  if (!data?.school) return false
   const list = (items) =>
     Array.isArray(items) &&
-    items.every((x) => typeof x.id === 'string' && x.id.length) &&
+    items.every((x) => text(x?.id, 128) && !/[/?#]/.test(x.id)) &&
     new Set(items.map((x) => x.id)).size === items.length
-  const named = (x) => typeof x.name === 'string' && x.name.trim()
+  const named = (x) => text(x.name)
   const { teams, school } = data
   return (
     list(teams) &&
@@ -13,10 +47,21 @@ export function valid(data) {
         named(t) &&
         list(t.users) &&
         t.users.length &&
-        t.users.every(named) &&
+        t.users.every(
+          (u) =>
+            named(u) &&
+            text(u.role) &&
+            (!u.github || (text(u.github, 39) && /^[a-z0-9]+(?:-[a-z0-9]+)*$/i.test(u.github))),
+        ) &&
         list(t.projects) &&
         t.projects.every(
-          (p) => named(p) && Number.isInteger(p.color) && p.color >= 0 && p.color < 5,
+          (p) =>
+            named(p) &&
+            validDate(p.due) &&
+            description(p.description) &&
+            Number.isInteger(p.color) &&
+            p.color >= 0 &&
+            p.color < 5,
         ) &&
         list(t.tasks) &&
         t.tasks.every(
@@ -24,33 +69,69 @@ export function valid(data) {
             t.projects.some((p) => p.id === task.project) &&
             t.users.some((u) => u.id === task.owner) &&
             Array.isArray(task.history) &&
+            task.history.every(
+              (h) =>
+                text(h?.action) &&
+                typeof h.text === 'string' &&
+                h.text.length <= 3000 &&
+                t.users.some((u) => u.id === h.by),
+            ) &&
             [0, 1, 2, 3].includes(task.status) &&
-            typeof task.title === 'string',
+            text(task.title) &&
+            validDate(task.due) &&
+            validDate(task.completed) &&
+            description(task.description) &&
+            helpers(t, task) &&
+            [0, 1, 2].includes(task.priority),
         ) &&
         list(t.files) &&
         t.files.every(
           (f) =>
             t.projects.some((p) => p.id === f.project) &&
-            (!f.task || t.tasks.some((task) => task.id === f.task)),
+            (!f.task || t.tasks.some((task) => task.id === f.task && task.project === f.project)),
         ) &&
-        Array.isArray(t.log),
+        Array.isArray(t.log) &&
+        t.log.every(
+          (entry) =>
+            t.users.some((u) => u.id === entry?.by) &&
+            t.tasks.some((task) => task.id === entry.task) &&
+            text(entry.title) &&
+            text(entry.text, 3000),
+        ),
     ) &&
     list(school.courses) &&
     school.courses.length &&
+    school.courses.every((c) => text(c.name, 100) && text(c.teacher, 70)) &&
     list(school.posts) &&
     school.posts.every(
-      (p) => teams.some((t) => t.id === p.team) && Array.isArray(p.applications),
+      (p) =>
+        teams.some((t) => t.id === p.team) &&
+        text(p.role, 70) &&
+        text(p.skills, 180) &&
+        text(p.text, 1000) &&
+        list(p.applications) &&
+        p.applications.every(
+          (a) =>
+            text(a.name, 70) &&
+            text(a.message, 1000) &&
+            ['Ожидает', 'Принято', 'Отказ'].includes(a.status),
+        ),
     ) &&
     list(school.jobs) &&
     school.jobs.every(
       (j) =>
+        text(j.title, 120) &&
+        text(j.brief, 3000) &&
+        !!j.due &&
+        validDate(j.due) &&
         school.courses.some((c) => c.id === j.course) &&
         Array.isArray(j.targets) &&
         j.targets.length &&
         j.targets.every(
           (x) =>
             teams.some((t) => t.id === x.team && t.projects.some((p) => p.id === x.project)) &&
-            Array.isArray(x.versions),
+            Array.isArray(x.versions) &&
+            x.versions.every(validSubmission),
         ),
     )
   )

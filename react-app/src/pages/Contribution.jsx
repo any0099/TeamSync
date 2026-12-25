@@ -2,7 +2,7 @@ import { Session } from '../lib/session'
 import { readAttachment } from '../lib/uploads'
 import { useContext, useEffect, useState } from 'react'
 import { FileText, Printer, ArrowLeft, ChevronRight } from 'lucide-react'
-import { stats, weight, authors, shortDate, number, dateTime } from '../lib/education'
+import { stats, authors, shortDate, number, dateTime } from '../lib/education'
 import { day, stages, colors } from '../data/team'
 import { Avatar } from '../components/Kit'
 
@@ -81,7 +81,7 @@ export function Contribution({ team, school, selected, go, show }) {
         >
           <div>
             <b>{total}</b>
-            <small>баллов принято</small>
+            <small>задач принято</small>
           </div>
         </div>
         <section>
@@ -110,7 +110,6 @@ export function Contribution({ team, school, selected, go, show }) {
                 <th>Назначено</th>
                 <th>Принято</th>
                 <th>Просрочено</th>
-                <th>Баллы</th>
                 <th>Доля</th>
               </tr>
             </thead>
@@ -126,7 +125,6 @@ export function Contribution({ team, school, selected, go, show }) {
                   <td>{r.assigned.length}</td>
                   <td>{r.done.length}</td>
                   <td>{r.late}</td>
-                  <td>{number(r.points)}</td>
                   <td>
                     <strong>{number(r.share)}%</strong>
                   </td>
@@ -136,8 +134,8 @@ export function Contribution({ team, school, selected, go, show }) {
           </table>
         </div>
         <p className="note">
-          Баллы за принятую задачу делятся поровну между всеми исполнителями. Доля участника — его
-          баллы от суммы по проекту. Просрочка видна отдельно. Оценку выставляет преподаватель.
+          Все принятые задачи равнозначны. Вклад в совместную задачу делится поровну между
+          исполнителями. Просрочка видна отдельно. Оценку выставляет преподаватель.
         </p>
       </section>
       <section className="card block">
@@ -154,7 +152,7 @@ export function Contribution({ team, school, selected, go, show }) {
                   .join(', ')}
               </small>
             </div>
-            {weight(t)} б. / {authors(t).length} чел.
+            {authors(t).length} чел.
             <ChevronRight />
           </button>
         ))}
@@ -231,7 +229,7 @@ function Report({ team, project, jobs, data, school, back }) {
   const [goal, setGoal] = useState(project.description)
   const [summary, setSummary] = useState('')
   const [teacher, setTeacher] = useState('')
-  const { tasks, accepted, total, rows } = data
+  const { tasks, accepted, rows } = data
   const files = team.files.filter((f) => f.project === project.id)
   const versions = jobs.flatMap(
     (j) => j.targets.find((t) => t.team === team.id && t.project === project.id).versions,
@@ -306,14 +304,14 @@ function Report({ team, project, jobs, data, school, back }) {
         <TextLinks text={goal || project.name} />
         {project.description !== goal && <TextLinks text={project.description} />}
         <p>
-          Принято {accepted.length} из {tasks.length} задач. Суммарная сложность принятых задач —{' '}
-          {total} б. Срок проекта — {shortDate(project.due)}.
+          Принято {accepted.length} из {tasks.length} задач. Срок проекта — {shortDate(project.due)}
+          .
         </p>
         <h2>Вклад команды</h2>
         {rows.map((r) => (
           <section key={r.user.id}>
             <strong>
-              {r.user.name} · {number(r.share)}% · {number(r.points)} б.
+              {r.user.name} · {number(r.share)}%
             </strong>
             <p>
               {r.user.role} · Принято {r.done.length} из {r.assigned.length} · Просрочено {r.late}
@@ -322,8 +320,7 @@ function Report({ team, project, jobs, data, school, back }) {
           </section>
         ))}
         <small>
-          Баллы за каждую принятую задачу разделены поровну между её исполнителями. Доля рассчитана
-          по баллам всего проекта.
+          Каждая принятая задача учитывается один раз. Вклад делится поровну между исполнителями.
         </small>
         <h2>Этапы работы</h2>
         {stages.map((s, i) => (
@@ -335,9 +332,7 @@ function Report({ team, project, jobs, data, school, back }) {
               .filter((t) => t.status === i)
               .map((t) => (
                 <section key={t.id}>
-                  <strong>
-                    {t.title} · {weight(t)} б.
-                  </strong>
+                  <strong>{t.title}</strong>
                   <p>
                     {rows
                       .filter((r) => r.assigned.includes(t))

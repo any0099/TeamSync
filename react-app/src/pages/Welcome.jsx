@@ -55,7 +55,7 @@ function Preview() {
     </div>
   )
 }
-export default function Welcome({ mode }) {
+export default function Welcome({ mode, inviteMode }) {
   const navigate = useNavigate()
   const busy = useAuthStore((s) => s.loading)
   const error = useAuthStore((s) => s.error)
@@ -67,6 +67,7 @@ export default function Welcome({ mode }) {
   function go(next) {
     if (!busy) {
       warn('')
+      if (inviteMode && next !== 'home') return inviteMode(next)
       navigate({ home: '/', login: '/login', signup: '/register' }[next])
       window.scrollTo(0, 0)
     }
@@ -74,7 +75,7 @@ export default function Welcome({ mode }) {
   async function submit(e) {
     e.preventDefault()
     if (busy) return
-    if (await signIn(new FormData(e.currentTarget), register))
+    if ((await signIn(new FormData(e.currentTarget), register)) && !inviteMode)
       navigate('/overview', { replace: true })
   }
   return (
@@ -150,11 +151,13 @@ export default function Welcome({ mode }) {
           <form key={mode} onSubmit={submit}>
             <h1>{register ? 'Регистрация' : 'Вход в TeamSync'}</h1>
             <p>
-              {offline
-                ? 'Профиль хранится в этом браузере. Используйте учебный пароль.'
-                : register
-                  ? 'Создайте своё пространство на учебном сервере. Используйте учебный пароль.'
-                  : 'Учебная команда DevPoint · логин demo, пароль demo123'}
+              {inviteMode
+                ? 'Вас пригласили в команду. Создайте аккаунт или войдите, чтобы принять приглашение.'
+                : offline
+                  ? 'Профиль хранится в этом браузере. Используйте учебный пароль.'
+                  : register
+                    ? 'Создайте аккаунт для работы в команде.'
+                    : 'Войдите, чтобы продолжить работу над проектами.'}
             </p>
             {register && (
               <label>
@@ -162,6 +165,7 @@ export default function Welcome({ mode }) {
                 <input
                   required
                   name="name"
+                  pattern=".*\S.*"
                   autoComplete="name"
                   maxLength={60}
                   placeholder="Алексей Петров"
@@ -176,7 +180,7 @@ export default function Welcome({ mode }) {
                 autoComplete={register ? 'email' : 'username'}
                 required
                 maxLength={254}
-                placeholder={register || offline ? 'student@example.com' : 'demo'}
+                placeholder={register || offline ? 'student@example.com' : 'Логин или почта'}
               />
             </label>
             <label>
@@ -184,6 +188,8 @@ export default function Welcome({ mode }) {
               <input
                 type="password"
                 name="password"
+                pattern={register ? '.*\\S.*' : undefined}
+                title="Пароль не может состоять только из пробелов"
                 required
                 minLength={register ? 8 : 1}
                 maxLength={128}

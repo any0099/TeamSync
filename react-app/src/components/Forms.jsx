@@ -1,3 +1,4 @@
+import { Invite } from './Invites'
 import { Session } from '../lib/session'
 import { readAttachment, uploadLimit } from '../lib/uploads'
 import { useContext, useState } from 'react'
@@ -5,16 +6,38 @@ import { Paperclip, Download, Trash2 } from 'lucide-react'
 import { ColorPicker, Avatar, Badge } from './Kit'
 import { uid, priorities } from '../data/team'
 
-function Field({ label, name, initial = '', required = false, type = 'text' }) {
+export function DueField({ label, initial = '', required = false }) {
+  function check(input) {
+    input.setCustomValidity('')
+    if (input.validity.badInput || input.validity.rangeOverflow || input.validity.rangeUnderflow)
+      input.setCustomValidity('Введите существующую дату с 01.01.2000 по 31.12.2100.')
+  }
+  return (
+    <label>
+      {label}
+      <input
+        type="date"
+        name="due"
+        required={required}
+        min="2000-01-01"
+        max="2100-12-31"
+        defaultValue={initial}
+        onInput={(e) => check(e.currentTarget)}
+        onInvalid={(e) => check(e.currentTarget)}
+      />
+    </label>
+  )
+}
+function Field({ label, name, initial = '', required = false }) {
   return (
     <label>
       {label}
       <input
         name={name}
         defaultValue={initial}
-        type={type}
+        type="text"
         required={required}
-        pattern={required && type === 'text' ? '.*\\S.*' : undefined}
+        pattern={required ? '.*\\S.*' : undefined}
         maxLength={100}
       />
     </label>
@@ -39,7 +62,7 @@ export function ProjectForm({ project: p, submit }) {
     >
       <Field name="name" label="Название проекта" initial={p?.name} required />
       <Field name="description" label="Описание" initial={p?.description} />
-      <Field name="due" label="Срок проекта" type="date" initial={p?.due} />
+      <DueField label="Дата завершения проекта (необязательно)" initial={p?.due} />
       <span>Цвет обложки</span>
       <ColorPicker value={color} choose={setColor} />
       <button className="accent">{p ? 'Сохранить' : 'Создать проект'}</button>
@@ -77,10 +100,12 @@ export function PersonForm({ member, isTeam = false, submit }) {
         <label>
           Логин GitHub (необязательно)
           <input
+            maxLength={39}
             placeholder="username"
             name="github"
             defaultValue={member?.github}
-            pattern="[a-zA-Z0-9\-]{1,39}"
+            pattern="[a-zA-Z0-9]+(?:-[a-zA-Z0-9]+)*"
+            title="Буквы латиницы, цифры и одиночные дефисы между ними"
           />
         </label>
       )}
@@ -90,7 +115,7 @@ export function PersonForm({ member, isTeam = false, submit }) {
     </form>
   )
 }
-export function TaskForm({ task: t, project, team, user, submit }) {
+export function TaskForm({ task: t, project, team, user, submit, canInvite }) {
   const [owner, setOwner] = useState(t?.owner || user.id)
   return (
     <form
@@ -102,8 +127,8 @@ export function TaskForm({ task: t, project, team, user, submit }) {
           id: t?.id || uid(),
           ...data,
           title: data.title.trim(),
+          description: data.description.trim(),
           priority: +data.priority,
-          points: +data.points,
           helpers: new FormData(e.currentTarget)
             .getAll('helpers')
             .filter((id) => id !== data.owner),
@@ -137,7 +162,7 @@ export function TaskForm({ task: t, project, team, user, submit }) {
           ))}
         </select>
       </label>
-      {team.users.length > 1 && (
+      {(team.users.length > 1 || canInvite) && (
         <fieldset>
           <legend>Соисполнители</legend>
           {team.users
@@ -153,18 +178,11 @@ export function TaskForm({ task: t, project, team, user, submit }) {
                 {u.name}
               </label>
             ))}
+          {canInvite && <Invite team={team}/>}
         </fieldset>
       )}
-      <label>
-        Сложность в баллах
-        <select name="points" defaultValue={t?.points || 1}>
-          {[1, 2, 3, 5, 8].map((n) => (
-            <option key={n}>{n}</option>
-          ))}
-        </select>
-      </label>
       <div className="pair">
-        <Field label="Срок" name="due" type="date" initial={t?.due} />
+        <DueField label="Выполнить до" initial={t?.due} />
         <label>
           Приоритет
           <select name="priority" defaultValue={t?.priority ?? 1}>
@@ -320,9 +338,8 @@ export function TaskDetails({ team, task: t, edit, remove, change }) {
         {owner.name} · {priorities[t.priority]} приоритет
       </div>
       <p>
-        Сложность · {t.points || 1} балл(а){' '}
         {t.helpers?.length > 0 &&
-          ' · Вместе с ' +
+          'Соисполнители — ' +
             team.users
               .filter((u) => t.helpers.includes(u.id))
               .map((u) => u.name)

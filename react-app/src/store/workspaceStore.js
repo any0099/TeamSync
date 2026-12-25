@@ -14,6 +14,7 @@ const initial = {
   error: '',
   teamId: null,
   person: null,
+  guest: null,
 }
 let generation = 0
 export const useWorkspaceStore = create((set, get) => ({
@@ -33,7 +34,8 @@ export const useWorkspaceStore = create((set, get) => ({
       const result = account.remote ? await getWorkspace(account.token) : await load(account.scope)
       if (current === generation)
         set({
-          person: account.person || null,
+          guest: result.guest || null,
+          person: result.guest || account.person || null,
           db: normalize(result.data || seed()),
           revision: result.revision,
           loading: false,
@@ -45,6 +47,21 @@ export const useWorkspaceStore = create((set, get) => ({
       }
       if (current === generation) set({ db: normalize(seed()), temporary: true, loading: false })
     }
+  },
+  refreshMembers: async () => {
+    const { account, db, revision, busy } = get()
+    if (!db || busy || !account?.remote) return
+    const result = await getWorkspace(account.token)
+    if (get().db !== db || get().busy || result.revision <= revision) return
+    // Do not replace a draft's underlying tasks while another user is editing them.
+    const teams = db.teams.map((t) => ({
+      ...t,
+      users: result.data.teams.find((x) => x.id === t.id)?.users || t.users,
+    }))
+    const next = { ...db, teams }
+    if (JSON.stringify(next) === JSON.stringify(result.data))
+      set({ db: next, revision: result.revision })
+    else set({ error: 'Данные проекта изменились. Обновите страницу перед сохранением.' })
   },
   update: async (teams, school = get().db.school, operation) => {
     const { busy, temporary, revision, account } = get()

@@ -24,7 +24,10 @@ async function request(path, { method = 'GET', token, body } = {}) {
   if (response.status === 204) return
   const result = await response.json().catch(() => null)
   if (!response.ok || !result)
-    throw new Error(result?.message || 'Сервер TeamSync недоступен. Проверьте запуск mock-server.')
+    throw Object.assign(
+      new Error(result?.message || 'Сервер TeamSync недоступен. Проверьте запуск mock-server.'),
+      { status: response.status },
+    )
   return result
 }
 export async function signInRequest(form, register) {
@@ -32,7 +35,8 @@ export async function signInRequest(form, register) {
     method: 'POST',
     body: { login: form.get('email'), password: form.get('password'), name: form.get('name') },
   })
-  if (!user.remote || !user.token) throw new Error('Проверьте, что на порту 3001 запущен сервер TeamSync.')
+  if (!user.remote || !user.token)
+    throw new Error('Проверьте, что на порту 3001 запущен сервер TeamSync.')
   return user
 }
 export const endSession = (token) => request('/logout', { method: 'POST', token })
@@ -50,7 +54,9 @@ export function saveWorkspace(token, revision, data, operation) {
     (method === 'POST' ? '' : '/' + encodeURIComponent(id))
   if (operation.priority !== undefined) {
     return request(path, {
-      method, token, body: { revision, data: { task: { priority: operation.priority } } },
+      method,
+      token,
+      body: { revision, data: { task: { priority: operation.priority } } },
     })
   }
   const payload =
@@ -59,3 +65,11 @@ export function saveWorkspace(token, revision, data, operation) {
       : { task: team.tasks.find((t) => t.id === id), entry: team.log[0], files: team.files }
   return request(path, { method, token, body: prepareUpdate(revision, payload).body })
 }
+
+export const inviteMember = (token, teamId) =>
+  request('/teams/' + encodeURIComponent(teamId) + '/invitations', { method: 'POST', token })
+export const invitation = (token, action, code) =>
+  request('/invitations/' + action, { method: 'POST', token, body: { code } })
+export const memberships = (token) => request('/memberships', { token })
+export const switchSpace = (token, person) =>
+  request('/switch', { method: 'POST', token, body: { person } })
