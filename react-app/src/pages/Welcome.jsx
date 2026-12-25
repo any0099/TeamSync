@@ -1,4 +1,5 @@
-import { useState } from 'react'
+import { useNavigate } from 'react-router-dom'
+import { Button } from '@consta/uikit/Button'
 import {
   ArrowRight,
   ArrowLeft,
@@ -11,7 +12,8 @@ import {
   Users,
   Clock3,
 } from 'lucide-react'
-import { account } from '../lib/accounts'
+import { useAuthStore } from '../store/authStore'
+import { offline } from '../services/api'
 import './welcome.css'
 
 function Preview() {
@@ -53,31 +55,27 @@ function Preview() {
     </div>
   )
 }
-export default function Welcome({ enter }) {
-  const [mode, set] = useState('home'),
-    [busy, wait] = useState(false),
-    [error, warn] = useState('')
+export default function Welcome({ mode }) {
+  const navigate = useNavigate()
+  const busy = useAuthStore((s) => s.loading)
+  const error = useAuthStore((s) => s.error)
+  const warn = useAuthStore((s) => s.clearError)
+  const signIn = useAuthStore((s) => s.signIn)
+  const enter = useAuthStore((s) => s.login)
   const register = mode === 'signup',
     home = mode === 'home'
   function go(next) {
     if (!busy) {
       warn('')
-      set(next)
+      navigate({ home: '/', login: '/login', signup: '/register' }[next])
       window.scrollTo(0, 0)
     }
   }
   async function submit(e) {
     e.preventDefault()
     if (busy) return
-    wait(true)
-    warn('')
-    try {
-      enter(await account(new FormData(e.currentTarget), register))
-    } catch (err) {
-      warn(err instanceof DOMException ? 'Разрешите хранение данных в браузере.' : err.message)
-    } finally {
-      wait(false)
-    }
+    if (await signIn(new FormData(e.currentTarget), register))
+      navigate('/overview', { replace: true })
   }
   return (
     <div className="welcome">
@@ -151,7 +149,13 @@ export default function Welcome({ enter }) {
         <main className="guestAuth">
           <form key={mode} onSubmit={submit}>
             <h1>{register ? 'Регистрация' : 'Вход в TeamSync'}</h1>
-            <p>Локальный профиль хранится в этом браузере. Используйте учебный пароль.</p>
+            <p>
+              {offline
+                ? 'Профиль хранится в этом браузере. Используйте учебный пароль.'
+                : register
+                  ? 'Создайте своё пространство на учебном сервере. Используйте учебный пароль.'
+                  : 'Учебная команда DevPoint · логин demo, пароль demo123'}
+            </p>
             {register && (
               <label>
                 Имя и фамилия
@@ -165,14 +169,14 @@ export default function Welcome({ enter }) {
               </label>
             )}
             <label>
-              Электронная почта
+              {register || offline ? 'Электронная почта' : 'Логин или почта'}
               <input
-                type="email"
+                type={register || offline ? 'email' : 'text'}
                 name="email"
-                autoComplete="email"
+                autoComplete={register ? 'email' : 'username'}
                 required
                 maxLength={254}
-                placeholder="student@example.com"
+                placeholder={register || offline ? 'student@example.com' : 'demo'}
               />
             </label>
             <label>
@@ -181,16 +185,19 @@ export default function Welcome({ enter }) {
                 type="password"
                 name="password"
                 required
-                minLength={8}
+                minLength={register ? 8 : 1}
                 maxLength={128}
                 autoComplete={register ? 'new-password' : 'current-password'}
-                placeholder="Не менее 8 символов"
+                placeholder={register ? 'Не менее 8 символов' : 'Введите пароль'}
               />
             </label>
             {error && <p role="alert">{error}</p>}
-            <button disabled={busy} className="guestPrimary">
-              {busy ? 'Подождите…' : register ? 'Создать аккаунт' : 'Войти'}
-            </button>
+            <Button
+              className="guestPrimary"
+              type="submit"
+              disabled={busy}
+              label={busy ? 'Подождите…' : register ? 'Создать аккаунт' : 'Войти'}
+            />
             <div>
               {register ? 'Уже есть аккаунт?' : 'Нет аккаунта?'}{' '}
               <button

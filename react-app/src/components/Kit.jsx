@@ -1,3 +1,5 @@
+import { Button } from '@consta/uikit/Button'
+import { Badge as Status } from '@consta/uikit/Badge'
 import { Session } from '../lib/session'
 import { useContext, useEffect, useRef } from 'react'
 import { X, Plus, CalendarDays, ArrowUpRight, Check } from 'lucide-react'
@@ -62,13 +64,18 @@ export function Modal({ title, close, children }) {
   )
 }
 export const Add = ({ onClick, children }) => (
-  <button className="accent" onClick={onClick}>
-    <Plus />
-    {children}
-  </button>
+  <Button className="accent" type="button" label={children} iconLeft={Plus} onClick={onClick} />
 )
 export const Dot = ({ color }) => <i style={{ background: colors[color] }} className="dot" />
-export const Badge = ({ status }) => <span className={'badge s' + status}>{stages[status]}</span>
+export const Badge = ({ status }) => (
+  <Status
+    as="span"
+    size="s"
+    label={stages[status]}
+    status={['normal', 'system', 'warning', 'success'][status]}
+    view="tinted"
+  />
+)
 export const Due = ({ task }) => (
   <span className={'due ' + (task.status !== 3 && task.due && task.due < day() ? 'late' : '')}>
     <CalendarDays />

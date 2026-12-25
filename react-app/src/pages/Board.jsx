@@ -1,3 +1,4 @@
+import { Card } from '@consta/uikit/Card'
 import { authors } from '../lib/education'
 import { useState } from 'react'
 import { ArrowLeft, Pencil, MessageSquare, GripVertical, CalendarDays } from 'lucide-react'
@@ -121,7 +122,7 @@ export default function Board({ project, team, go, show, move }) {
                 <small>{column.length}</small>
               </div>
               {column.map((t) => (
-                <div
+                <Card
                   className="ticket card"
                   draggable
                   onDragStart={(e) => e.dataTransfer.setData('text/plain', t.id)}
@@ -163,7 +164,7 @@ export default function Board({ project, team, go, show, move }) {
                       </option>
                     ))}
                   </select>
-                </div>
+                </Card>
               ))}
               {!column.length && <p className="empty">Нет задач</p>}
             </section>

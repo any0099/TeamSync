@@ -1,8 +1,19 @@
+import {
+  Link,
+  Routes,
+  Route,
+  Navigate,
+  useLocation,
+  useNavigate,
+  useParams,
+} from 'react-router-dom'
+import ProtectedRoute from './components/ProtectedRoute'
+import NotFound from './pages/NotFound'
 import { Session } from './lib/session'
 import Welcome from './pages/Welcome'
 import Shared from './pages/Shared'
 import { BookOpen, BarChart3, UserRoundSearch, Presentation, GitBranch } from 'lucide-react'
-import { normalize, authors } from './lib/education'
+import { authors } from './lib/education'
 import { Classroom } from './pages/Classroom'
 import { Contribution } from './pages/Contribution'
 import { Recruit } from './pages/Recruit'
@@ -23,8 +34,9 @@ import {
   GraduationCap,
   Check,
 } from 'lucide-react'
-import { initialTeam, newTeam, uid, stages, day } from './data/team'
-import { load, save, StaleData } from './lib/storage'
+import { newTeam, uid, stages } from './data/team'
+import { useAuthStore } from './store/authStore'
+import { useWorkspaceStore } from './store/workspaceStore'
 import { Avatar, Modal, Add, Dot } from './components/Kit'
 import {
   PersonForm,
@@ -62,68 +74,82 @@ const titles = {
   search: 'Поиск',
   remove: 'Удаление задачи',
 }
-export default function App() {
-  const [account, enter] = useState(null)
-  if (document.body.dataset.classroom !== 'yes' && !account) return <Welcome enter={enter} />
-  return document.body.dataset.classroom === 'yes' ? (
-    <Shared Workspace={Workspace} />
-  ) : (
-    <LocalApp account={account} exit={() => enter(null)} />
-  )
+const routes = {
+  ...Object.fromEntries(Object.keys(pages).map((page) => [page, '/' + page])),
+  board: '/projects/:projectId',
+  details: '/tasks/:taskId',
+  score: '/score/:projectId?',
+  git: '/git/:projectId?',
+  sample: '/sample',
 }
-function LocalApp({ account, exit }) {
-  const revision = useRef(0)
-  const saving = useRef(false)
-  const [busy, wait] = useState(false)
-  const [temporary, markTemporary] = useState(false)
-  const [db, setDB] = useState(null)
-  const [error, setError] = useState('')
-  useEffect(() => {
-    let active = true
-    load(account.scope)
-      .then((result) => {
-        if (!active) return
-        revision.current = result.revision
-        setDB(
-          normalize(
-            result.data || [account.scope ? newTeam('Моя команда', account.name) : initialTeam()],
-          ),
-        )
-      })
-      .catch(() => {
-        if (!active) return
-        setDB(normalize([account.scope ? newTeam('Моя команда', account.name) : initialTeam()]))
-        markTemporary(true)
-      })
-    return () => {
-      active = false
-    }
-  }, [])
-  if (!db) return <main className="empty">Загрузка TeamSync…</main>
-  async function update(teams, school = db.school) {
-    if (saving.current) return false
-    saving.current = true
-    wait(true)
-    setError('')
-    const data = { teams, school }
-    try {
-      if (!temporary) revision.current = await save(data, revision.current, account.scope)
-      setDB(data)
-      return true
-    } catch (error) {
-      setError(
-        error instanceof StaleData
-          ? 'В другой вкладке есть изменения. Скопируйте свой текст, обновите страницу и повторите действие.'
-          : 'Не удалось сохранить изменения. Проверьте свободное место в браузере и повторите попытку.',
-      )
-      return false
-    } finally {
-      saving.current = false
-      wait(false)
-    }
+function pathFor(page, id) {
+  if (page === 'board') return '/projects/' + encodeURIComponent(id)
+  return '/' + page + (id ? '/' + encodeURIComponent(id) : '')
+}
+export default function App() {
+  const account = useAuthStore((s) => s.user)
+  const logout = useAuthStore((s) => s.logout)
+  const navigate = useNavigate()
+  if (document.body.dataset.classroom === 'yes') return <Shared Workspace={Workspace} />
+  const exit = () => {
+    logout()
+    navigate('/login', { replace: true })
   }
   return (
-    <Session.Provider value={{ busy, error, clear: () => setError('') }}>
+    <Routes>
+      <Route
+        path="/"
+        element={account ? <Navigate replace to="/overview" /> : <Welcome mode="home" />}
+      />
+      <Route
+        path="/login"
+        element={account ? <Navigate replace to="/overview" /> : <Welcome mode="login" />}
+      />
+      <Route
+        path="/register"
+        element={account ? <Navigate replace to="/overview" /> : <Welcome mode="signup" />}
+      />
+      <Route element={<ProtectedRoute />}>
+        {Object.entries(routes).map(([route, path]) => (
+          <Route
+            key={route}
+            path={path}
+            element={<LocalApp account={account} exit={exit} route={route} />}
+          />
+        ))}
+      </Route>
+      <Route path="*" element={<NotFound />} />
+    </Routes>
+  )
+}
+
+function LocalApp({ account, exit, route }) {
+  const db = useWorkspaceStore((s) => s.db)
+  const busy = useWorkspaceStore((s) => s.busy)
+  const temporary = useWorkspaceStore((s) => s.temporary)
+  const error = useWorkspaceStore((s) => s.error)
+  const clear = useWorkspaceStore((s) => s.clear)
+  const open = useWorkspaceStore((s) => s.open)
+  const reset = useWorkspaceStore((s) => s.reset)
+  useEffect(() => {
+    open(account)
+    return reset
+  }, [account, open, reset])
+  if (!db && error)
+    return (
+      <main className="empty">
+        <p role="alert">{error}</p>
+        <button className="accent" onClick={() => open(account)}>
+          Повторить
+        </button>{' '}
+        <button className="outline" onClick={exit}>
+          Выйти
+        </button>
+      </main>
+    )
+  if (!db) return <main className="empty">Загрузка TeamSync…</main>
+  return (
+    <Session.Provider value={{ busy, error, clear, token: account.token }}>
       {temporary && (
         <div className="warning" role="alert">
           Хранилище недоступно. Данные останутся только до обновления страницы.
@@ -136,31 +162,71 @@ function LocalApp({ account, exit }) {
         </div>
       )}
       <div inert={busy}>
-        <Workspace exit={exit} teams={db.teams} school={db.school} update={update} />
+        <Workspace exit={exit} route={route} />
       </div>
     </Session.Provider>
   )
 }
 
-function Workspace({ teams, school, update, exit, shared = false }) {
+function Workspace({
+  route,
+  teams: classTeams,
+  school: classSchool,
+  update: classUpdate,
+  exit,
+  shared = false,
+}) {
+  const db = useWorkspaceStore((s) => s.db)
+  const remote = useWorkspaceStore((s) => s.account?.remote)
+  const localUpdate = useWorkspaceStore((s) => s.update)
+  const teams = shared ? classTeams : db.teams
+  const school = shared ? classSchool : db.school
+  const update = shared ? classUpdate : localUpdate
   const latest = useRef(teams)
   latest.current = teams
-  const [teamId, setTeamId] = useState(teams[0].id)
-  const team = teams.find((t) => t.id === teamId) || teams[0]
-  const [person, setPerson] = useState(null)
+  const teamId = useWorkspaceStore((s) => s.teamId)
+  const setTeamId = useWorkspaceStore((s) => s.selectTeam)
+  const person = useWorkspaceStore((s) => s.person)
+  const setPerson = useWorkspaceStore((s) => s.selectPerson)
+  const addTask = useWorkspaceStore((s) => s.addTask)
+  const editTask = useWorkspaceStore((s) => s.editTask)
+  const setStatus = useWorkspaceStore((s) => s.setStatus)
+  const removeTask = useWorkspaceStore((s) => s.removeTask)
+  const navigate = useNavigate()
+  const location = useLocation()
+  const params = useParams()
+  const [localPage, setPage] = useState('overview')
+  const [localProject, setProjectId] = useState(null)
+  const linked = teams.find((t) =>
+    params.taskId
+      ? t.tasks.some((x) => x.id === params.taskId)
+      : t.projects.some((x) => x.id === params.projectId),
+  )
+  const team = linked || teams.find((t) => t.id === teamId) || teams[0]
   const user = team.users.find((u) => u.id === person) || team.users[0]
-  const [page, setPage] = useState('overview')
-  const [projectId, setProjectId] = useState(null)
+  const detail = team.tasks.find((t) => t.id === params.taskId)
+  const page = shared ? localPage : route === 'details' ? 'board' : route
+  const projectId = shared ? localProject : detail?.project || params.projectId
+  useEffect(() => {
+    if (linked && linked.id !== teamId) setTeamId(linked.id)
+  }, [linked, teamId, setTeamId])
   const [menu, setMenu] = useState(false)
-  const [modal, setModal] = useState({})
+  const [popup, setPopup] = useState({})
+  const modal =
+    popup.key === location.key ? popup : detail ? { kind: 'details', id: detail.id } : {}
+  function setModal(value) {
+    setPopup({ ...value, key: location.key })
+  }
   const [query, setQuery] = useState('')
   const project = team.projects.find((p) => p.id === projectId)
   const task = team.tasks.find((t) => t.id === modal.id)
   const kind = modal.kind
   const match = (value) => value.toLowerCase().includes(query.trim().toLowerCase())
   function go(next, id = null) {
-    setPage(next)
-    setProjectId(id)
+    if (shared) {
+      setPage(next)
+      setProjectId(id)
+    } else navigate(pathFor(next, id), { replace: route === 'details' })
     setMenu(false)
     setModal({})
     window.scrollTo(0, 0)
@@ -169,16 +235,24 @@ function Workspace({ teams, school, update, exit, shared = false }) {
     if (next === 'task' && !team.projects.length) next = 'project'
     setMenu(false)
     setQuery('')
-    setModal({ kind: next, id })
+    if (!shared && next === 'details') {
+      setPopup({})
+      navigate('/tasks/' + encodeURIComponent(id), { replace: route === 'details' })
+    } else if (!next && route === 'details') go('board', projectId)
+    else setModal({ kind: next, id })
   }
   function switchTeam(id) {
     setTeamId(id)
     setPerson(null)
     go('overview')
   }
-  function patch(changes) {
+  function patch(changes, operation) {
     if (latest.current !== teams) return false
-    return update(teams.map((t) => (t.id === team.id ? { ...t, ...changes } : t)))
+    return update(
+      teams.map((t) => (t.id === team.id ? { ...t, ...changes } : t)),
+      school,
+      operation,
+    )
   }
   function put(key, item) {
     const list = team[key]
@@ -199,27 +273,9 @@ function Workspace({ teams, school, update, exit, shared = false }) {
       ...team.files,
     ]
   }
-  function record(t, text) {
-    return [{ task: t.id, title: t.title, by: user.id, text }, ...team.log].slice(0, 60)
-  }
+  const taskContext = { team, user, patch, attach }
   async function change(t, status, action, text = '', files = []) {
-    const history = [
-      ...t.history,
-      { by: user.id, action, text, date: new Date().toLocaleString('ru') },
-    ]
-    if (
-      await patch({
-        tasks: put('tasks', {
-          ...t,
-          status,
-          history,
-          completed: status === 3 ? t.completed || day() : undefined,
-        }),
-        log: record(t, action),
-        files: attach(files, t.project, t.id, t.history.length),
-      })
-    )
-      show()
+    if (await setStatus(taskContext, t, status, action, text, files)) show()
   }
   function move(t, status) {
     if (status === 2 || status === 3 || t.status === 2 || (t.status === 3 && status !== 1)) {
@@ -228,6 +284,8 @@ function Workspace({ teams, school, update, exit, shared = false }) {
     }
     change(t, status, stages[status])
   }
+  if (!shared && ((route === 'details' && !detail) || (params.projectId && !project)))
+    return <NotFound />
   const props = { team, user, show, go }
   const edu = {
     ...props,
@@ -258,16 +316,28 @@ function Workspace({ teams, school, update, exit, shared = false }) {
         <nav className="primaryNav">
           {Object.entries(pages)
             .filter(([id]) => !shared || id !== 'teacher')
-            .map(([id, [label, Icon]]) => (
-              <button
-                key={id}
-                aria-current={page === id ? 'page' : undefined}
-                onClick={() => go(id)}
-              >
-                <Icon />
-                {label}
-              </button>
-            ))}
+            .map(([id, [label, Icon]]) =>
+              shared ? (
+                <button
+                  key={id}
+                  onClick={() => go(id)}
+                  aria-current={page === id ? 'page' : undefined}
+                >
+                  <Icon />
+                  {label}
+                </button>
+              ) : (
+                <Link
+                  to={pathFor(id)}
+                  key={id}
+                  aria-current={page === id ? 'page' : undefined}
+                  onClick={() => setMenu(false)}
+                >
+                  <Icon />
+                  {label}
+                </Link>
+              ),
+            )}
         </nav>
         <div className="asideLabel between">
           Проекты
@@ -393,7 +463,9 @@ function Workspace({ teams, school, update, exit, shared = false }) {
               <p className="note">
                 {shared
                   ? 'Общие файлы группы практикума.'
-                  : 'Файлы доступны только в этом браузере на этом устройстве.'}
+                  : remote
+                    ? 'Вложения хранятся на сервере TeamSync.'
+                    : 'Файлы доступны только в этом браузере на этом устройстве.'}
               </p>
             </>
           )}
@@ -446,7 +518,9 @@ function Workspace({ teams, school, update, exit, shared = false }) {
               <p>
                 {shared
                   ? 'Выберите участника команды.'
-                  : 'Локальные профили для демонстрации работы команды.'}
+                  : remote
+                    ? 'Выберите участника команды.'
+                    : 'Локальные профили для демонстрации работы команды.'}
               </p>
               {team.users.map((u) => (
                 <button
@@ -467,7 +541,7 @@ function Workspace({ teams, school, update, exit, shared = false }) {
               ))}
               {exit && (
                 <button className="outline" onClick={exit}>
-                  Выйти на главную
+                  Выйти
                 </button>
               )}
             </>
@@ -508,16 +582,8 @@ function Workspace({ teams, school, update, exit, shared = false }) {
               task={task}
               project={projectId || team.projects[0].id}
               submit={async (t) => {
-                if (
-                  await patch({
-                    tasks: put('tasks', t),
-                    log: record(t, task ? 'Задача изменена' : 'Новая задача'),
-                    files: team.files.map((f) =>
-                      f.task === t.id ? { ...f, project: t.project } : f,
-                    ),
-                  })
-                )
-                  go('board', t.project)
+                const saveTask = task ? editTask : addTask
+                if (await saveTask(taskContext, t)) go('board', t.project)
               }}
             />
           )}
@@ -548,14 +614,7 @@ function Workspace({ teams, school, update, exit, shared = false }) {
                 <button
                   className="danger"
                   onClick={async () => {
-                    if (
-                      await patch({
-                        tasks: team.tasks.filter((t) => t.id !== task.id),
-                        log: team.log.filter((l) => l.task !== task.id),
-                        files: team.files.filter((f) => f.task !== task.id),
-                      })
-                    )
-                      show()
+                    if (await removeTask(taskContext, task.id)) show()
                   }}
                 >
                   Удалить

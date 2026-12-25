@@ -1,0 +1,265 @@
+{
+  "users": [
+    {
+      "login": "demo",
+      "password": "demo123",
+      "name": "Анатолий Хорт",
+      "person": "a"
+    },
+    {
+      "login": "vlad",
+      "password": "demo123",
+      "name": "Владислав Медведев",
+      "person": "b"
+    }
+  ],
+  "teams": [
+    {
+      "id": "devpoint",
+      "name": "DevPoint",
+      "users": [
+        {
+          "id": "a",
+          "name": "Анатолий Хорт",
+          "role": "Разработчик React",
+          "github": "any0099"
+        },
+        {
+          "id": "b",
+          "name": "Владислав Медведев",
+          "role": "UI/UX-дизайнер · Вёрстка",
+          "github": "ExecuteCake"
+        }
+      ],
+      "projects": [
+        {
+          "id": "web",
+          "name": "TeamSync",
+          "description": "Рабочее пространство студенческой команды",
+          "color": 0,
+          "due": "2027-01-08"
+        },
+        {
+          "id": "ui",
+          "name": "Дизайн-система",
+          "description": "Библиотека компонентов и стилей",
+          "color": 1,
+          "due": "2027-01-02"
+        },
+        {
+          "id": "docs",
+          "name": "Защита проекта",
+          "description": "Материалы для презентации на защите",
+          "color": 2,
+          "due": "2027-01-14"
+        }
+      ],
+      "tasks": [
+        {
+          "id": "t0",
+          "points": 5,
+          "helpers": [
+            "b"
+          ],
+          "project": "web",
+          "title": "Собрать доску задач",
+          "status": 1,
+          "owner": "a",
+          "due": "2026-12-25",
+          "priority": 2,
+          "description": "Разбить доску на четыре колонки и добавить перенос карточек.",
+          "history": []
+        },
+        {
+          "id": "t1",
+          "points": 2,
+          "helpers": [],
+          "project": "ui",
+          "title": "Проверить компоненты формы",
+          "status": 2,
+          "owner": "b",
+          "due": "2026-12-25",
+          "priority": 1,
+          "description": "",
+          "history": [
+            {
+              "by": "b",
+              "text": "Проверены текстовые поля и кнопки. Ошибки ввода выделены цветом.",
+              "action": "Результат на проверке"
+            }
+          ]
+        },
+        {
+          "id": "t2",
+          "points": 3,
+          "helpers": [],
+          "project": "web",
+          "title": "Настроить фильтры по участникам",
+          "status": 0,
+          "owner": "a",
+          "due": "2026-12-26",
+          "priority": 1,
+          "description": "",
+          "history": []
+        },
+        {
+          "id": "t3",
+          "points": 2,
+          "helpers": [],
+          "project": "docs",
+          "title": "Подготовить план выступления",
+          "status": 1,
+          "owner": "a",
+          "due": "2026-12-27",
+          "priority": 1,
+          "description": "",
+          "history": []
+        },
+        {
+          "id": "t4",
+          "points": 1,
+          "helpers": [],
+          "project": "web",
+          "title": "Описать сценарий сдачи",
+          "status": 2,
+          "owner": "a",
+          "due": "2026-12-28",
+          "priority": 2,
+          "description": "",
+          "history": [
+            {
+              "by": "a",
+              "text": "Сценарий готов. Создать задачу → прикрепить результат → отправить на проверку.",
+              "action": "Результат на проверке"
+            }
+          ]
+        },
+        {
+          "id": "t5",
+          "points": 3,
+          "helpers": [],
+          "completed": "2026-12-24",
+          "project": "web",
+          "title": "Сверстать навигацию",
+          "status": 3,
+          "owner": "a",
+          "due": "2026-12-24",
+          "priority": 2,
+          "description": "",
+          "history": []
+        },
+        {
+          "id": "t6",
+          "points": 1,
+          "helpers": [],
+          "completed": "2026-12-24",
+          "project": "ui",
+          "title": "Подобрать цвета",
+          "status": 3,
+          "owner": "b",
+          "due": "2026-12-24",
+          "priority": 1,
+          "description": "",
+          "history": []
+        },
+        {
+          "id": "t7",
+          "points": 2,
+          "helpers": [
+            "a"
+          ],
+          "completed": "2026-12-23",
+          "project": "web",
+          "title": "Согласовать структуру проекта",
+          "status": 3,
+          "owner": "b",
+          "due": "2026-12-23",
+          "priority": 1,
+          "description": "",
+          "history": []
+        },
+        {
+          "id": "t8",
+          "points": 2,
+          "helpers": [],
+          "completed": "2026-12-23",
+          "project": "ui",
+          "title": "Подготовить иконки",
+          "status": 3,
+          "owner": "b",
+          "due": "2026-12-23",
+          "priority": 0,
+          "description": "",
+          "history": []
+        },
+        {
+          "id": "t9",
+          "points": 3,
+          "helpers": [],
+          "project": "web",
+          "title": "Проверить мобильную версию",
+          "status": 0,
+          "owner": "b",
+          "due": "2026-12-29",
+          "priority": 1,
+          "description": "",
+          "history": []
+        }
+      ],
+      "log": [
+        {
+          "task": "t1",
+          "by": "b",
+          "text": "Сдача на проверку",
+          "title": "Проверить компоненты формы"
+        },
+        {
+          "task": "t5",
+          "by": "a",
+          "text": "Задача выполнена",
+          "title": "Сверстать навигацию"
+        },
+        {
+          "task": "t4",
+          "by": "a",
+          "text": "Сдача на проверку",
+          "title": "Описать сценарий сдачи"
+        },
+        {
+          "task": "t0",
+          "by": "a",
+          "text": "Начало работы",
+          "title": "Собрать доску задач"
+        }
+      ],
+      "files": [],
+      "rosterVersion": 1
+    }
+  ],
+  "school": {
+    "courses": [
+      {
+        "id": "course1",
+        "name": "Разработка интерфейса прикладных решений",
+        "teacher": "Преподаватель · демо"
+      }
+    ],
+    "jobs": [
+      {
+        "id": "job1",
+        "course": "course1",
+        "title": "Лабораторная №6 · Первые React-компоненты",
+        "due": "2027-01-01",
+        "brief": "Покажите экраны проекта, работу со списками и состоянием. Приложите макет или ссылку на результат.",
+        "targets": [
+          {
+            "team": "devpoint",
+            "project": "web",
+            "versions": []
+          }
+        ]
+      }
+    ],
+    "posts": []
+  }
+}

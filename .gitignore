@@ -3,3 +3,4 @@ dist/
 *.bundle
 .env*
 .DS_Store
+mock-server/.data/

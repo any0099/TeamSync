@@ -152,7 +152,7 @@ aside {
   color: #8e96aa;
   width: 16px;
 }
-nav button,
+nav :is(button, a),
 .sampleLink {
   font-size: 14px;
   color: #535d75;
@@ -166,13 +166,13 @@ nav button,
   font-weight: 510;
   text-align: left;
 }
-nav button[aria-current],
+nav :is(button, a)[aria-current],
 .outline[aria-pressed='true'] {
   color: var(--violet);
   background: #eeedff;
   font-weight: 640;
 }
-nav button:hover,
+nav :is(button, a):hover,
 .icon:hover,
 .search:hover,
 .outline:hover,
@@ -900,4 +900,50 @@ article p {
   .ticket select {
     font-size: 16px;
   }
+}
+
+nav a {
+  text-decoration: none;
+  align-items: center;
+}
+.Theme .Button.accent,
+.Theme .welcome .Button.guestPrimary {
+  background: var(--violet);
+  color: white;
+  border-radius: 10px;
+  font-size: 14px;
+  min-height: 42px;
+}
+.Theme .Button.accent:hover,
+.Theme .welcome .Button.guestPrimary:hover {
+  background: #463bc5;
+}
+.Theme .accent .Button-Icon {
+  width: 18px;
+  height: 18px;
+}
+.Theme .ticket.card {
+  padding: 0;
+  border-radius: 14px;
+}
+.notFound {
+  display: grid;
+  min-height: 90vh;
+  place-items: center;
+  text-align: center;
+  padding: 20px;
+}
+.notFound .Card {
+  background: white;
+  border-radius: 22px;
+}
+.notFound strong {
+  color: var(--violet);
+  font-size: 76px;
+  letter-spacing: -4px;
+}
+.notFound a {
+  display: block;
+  color: var(--violet);
+  margin: 18px;
 }
