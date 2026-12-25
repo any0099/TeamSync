@@ -3,155 +3,93 @@
 }
 body {
   margin: 0;
-  background: #f5f5f9;
-  color: #242135;
+  background: #f4f6fb;
+  color: #1b2540;
   font:
     16px/1.5 'Segoe UI',
     Arial,
     sans-serif;
 }
-input,
-button,
-select {
-  font: inherit;
-  color: inherit;
-  min-width: 0;
-}
-button {
-  cursor: pointer;
-}
-button:disabled {
-  opacity: 0.5;
-  cursor: default;
-}
-:focus-visible {
-  outline: 3px solid #9a7aff;
-  outline-offset: 3px;
-}
 .sample {
-  width: min(840px, 94%);
+  width: min(920px, 94%);
   margin: 6vh auto;
-}
-.panel {
   background: white;
   padding: clamp(16px, 4vw, 36px);
   border-radius: 22px;
-  box-shadow: 0 8px 48px #2825520a;
+  box-shadow: 0 12px 44px #23315c0d;
 }
-.panel h1 {
-  font-size: 32px;
-  letter-spacing: -1px;
-  margin: 0 0 22px;
-}
-.eyebrow {
-  color: #6245c4;
-  font-weight: bold;
-  font-size: 14px;
-  margin: 0 0 6px;
-}
-.row,
-.filters,
-.task {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 12px;
-}
-.panel button,
-.panel input {
-  padding: 10px 15px;
-  border-radius: 10px;
-  background: white;
-  border: 1px solid #d5d3e1;
-}
-.panel button {
-  font-size: 15px;
-  font-weight: 600;
-}
-.panel input {
-  flex: 1;
-}
-.panel button:hover,
-.filters [aria-pressed='true'] {
-  color: #5031b3;
-  background: #efebff;
-}
-.panel .primary {
-  color: white;
-  background: #5a3bca;
-  border-color: #5a3bca;
-}
-.panel .primary:hover {
-  color: white;
-  background: #4028a1;
-}
-.filters {
-  margin: 22px 0 12px;
-  gap: 4px;
-}
-.filters button {
-  padding: 7px 12px;
-  font-size: 14px;
-  border: 0;
-}
-.panel ul {
-  padding: 0;
-  margin: 0 0 20px;
-  list-style: none;
-}
-.task {
-  padding: 16px 0;
-  border-bottom: 1px solid #ebeaf0;
+h1 {
+  font-size: clamp(25px, 4vw, 34px);
+  letter-spacing: -0.04em;
+  line-height: 1.2;
   overflow-wrap: anywhere;
 }
-.task div {
+.row,
+.filters {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.filters {
+  margin: 24px 0 16px;
+  gap: 4px;
+}
+.panel button:not(.Button),
+.login input {
+  font: inherit;
+  border: 1px solid #dfe4f1;
+  background: white;
+  color: #193661;
+  border-radius: 9px;
+  padding: 8px 13px;
+  cursor: pointer;
+}
+.panel button:not(.Button):hover,
+.filters button[aria-pressed='true']:not(.Button) {
+  color: #005d9c;
+  background: #e4f3ff;
+}
+.panel button.primary:not(.Button) {
+  background: #0078d2;
+  color: white;
+}
+.panel button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+ul {
+  list-style: none;
+  padding: 0;
+}
+.task {
+  margin-bottom: 10px;
+}
+.taskTitle {
   flex: 1;
-  min-width: 0;
+  min-width: 170px;
+  overflow-wrap: anywhere;
 }
-.task small {
-  display: block;
-  margin-top: 3px;
-  color: #67647c;
+a {
+  color: #006dbc;
+  text-decoration: none;
 }
-.task span {
-  padding: 6px 12px;
-  font-size: 14px;
-  border-radius: 8px;
+a:hover {
+  text-decoration: underline;
 }
-.done {
-  color: #0b6544;
-  background: #def4e7;
-}
-.todo {
-  background: #edf0fa;
-  color: #35478a;
-}
-.in-progress {
-  background: #fff1d2;
-  color: #8c5106;
-}
-.counter {
-  justify-content: space-between;
-}
-@media (max-width: 540px) {
-  .task div {
-    flex-basis: 100%;
-  }
-  .row input {
-    flex-basis: 142px;
-  }
-  .filters button {
-    padding: 6px;
-  }
-  .sample {
-    margin: 20px auto;
-  }
+.newTask {
+  display: grid;
+  grid-template-columns: 1fr 170px auto;
+  align-items: end;
+  gap: 12px;
 }
 header.row {
-  margin-bottom: 26px;
+  margin-bottom: 30px;
 }
 header strong {
   margin-right: auto;
+  color: #0072c6;
+  font-size: 19px;
 }
 .login {
   margin: auto;
@@ -165,6 +103,33 @@ header strong {
   gap: 6px;
   width: 100%;
 }
+.counter {
+  justify-content: space-between;
+}
 [role='alert'] {
   color: #a43435;
+}
+.missing {
+  text-align: center;
+  padding: 50px 0 80px;
+}
+.missing strong {
+  font-size: 98px;
+  letter-spacing: -6px;
+  color: #0078d2;
+  line-height: 1;
+}
+@media (max-width: 680px) {
+  .newTask {
+    grid-template-columns: 1fr;
+  }
+  .taskTitle {
+    flex-basis: 100%;
+  }
+  .sample {
+    margin: 10px auto;
+  }
+  .filters {
+    font-size: 14px;
+  }
 }
