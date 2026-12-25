@@ -13,6 +13,7 @@ import {
   Clock3,
 } from 'lucide-react'
 import { useAuthStore } from '../store/authStore'
+import { offline } from '../services/api'
 import './welcome.css'
 
 function Preview() {
@@ -148,7 +149,13 @@ export default function Welcome({ mode }) {
         <main className="guestAuth">
           <form key={mode} onSubmit={submit}>
             <h1>{register ? 'Регистрация' : 'Вход в TeamSync'}</h1>
-            <p>Локальный профиль хранится в этом браузере. Используйте учебный пароль.</p>
+            <p>
+              {offline
+                ? 'Профиль хранится в этом браузере. Используйте учебный пароль.'
+                : register
+                  ? 'Создайте своё пространство на учебном сервере. Используйте учебный пароль.'
+                  : 'Учебная команда DevPoint · логин demo, пароль demo123'}
+            </p>
             {register && (
               <label>
                 Имя и фамилия
@@ -162,14 +169,14 @@ export default function Welcome({ mode }) {
               </label>
             )}
             <label>
-              Электронная почта
+              {register || offline ? 'Электронная почта' : 'Логин или почта'}
               <input
-                type="email"
+                type={register || offline ? 'email' : 'text'}
                 name="email"
-                autoComplete="email"
+                autoComplete={register ? 'email' : 'username'}
                 required
                 maxLength={254}
-                placeholder="student@example.com"
+                placeholder={register || offline ? 'student@example.com' : 'demo'}
               />
             </label>
             <label>
@@ -178,10 +185,10 @@ export default function Welcome({ mode }) {
                 type="password"
                 name="password"
                 required
-                minLength={8}
+                minLength={register ? 8 : 1}
                 maxLength={128}
                 autoComplete={register ? 'new-password' : 'current-password'}
-                placeholder="Не менее 8 символов"
+                placeholder={register ? 'Не менее 8 символов' : 'Введите пароль'}
               />
             </label>
             {error && <p role="alert">{error}</p>}

@@ -135,9 +135,21 @@ function LocalApp({ account, exit, route }) {
     open(account)
     return reset
   }, [account, open, reset])
+  if (!db && error)
+    return (
+      <main className="empty">
+        <p role="alert">{error}</p>
+        <button className="accent" onClick={() => open(account)}>
+          Повторить
+        </button>{' '}
+        <button className="outline" onClick={exit}>
+          Выйти
+        </button>
+      </main>
+    )
   if (!db) return <main className="empty">Загрузка TeamSync…</main>
   return (
-    <Session.Provider value={{ busy, error, clear }}>
+    <Session.Provider value={{ busy, error, clear, token: account.token }}>
       {temporary && (
         <div className="warning" role="alert">
           Хранилище недоступно. Данные останутся только до обновления страницы.
@@ -165,6 +177,7 @@ function Workspace({
   shared = false,
 }) {
   const db = useWorkspaceStore((s) => s.db)
+  const remote = useWorkspaceStore((s) => s.account?.remote)
   const localUpdate = useWorkspaceStore((s) => s.update)
   const teams = shared ? classTeams : db.teams
   const school = shared ? classSchool : db.school
@@ -450,7 +463,9 @@ function Workspace({
               <p className="note">
                 {shared
                   ? 'Общие файлы группы практикума.'
-                  : 'Файлы доступны только в этом браузере на этом устройстве.'}
+                  : remote
+                    ? 'Вложения хранятся на сервере TeamSync.'
+                    : 'Файлы доступны только в этом браузере на этом устройстве.'}
               </p>
             </>
           )}
@@ -503,7 +518,9 @@ function Workspace({
               <p>
                 {shared
                   ? 'Выберите участника команды.'
-                  : 'Локальные профили для демонстрации работы команды.'}
+                  : remote
+                    ? 'Выберите участника команды.'
+                    : 'Локальные профили для демонстрации работы команды.'}
               </p>
               {team.users.map((u) => (
                 <button

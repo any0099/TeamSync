@@ -1,0 +1,94 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import { spawn } from 'node:child_process'
+import { once } from 'node:events'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import { mkdtemp, rm } from 'node:fs/promises'
+import { prepareUpdate } from '../react-app/src/lib/uploads.js'
+
+test(
+  'TeamSync — доступ, синхронизация задач, вложения и перезапуск',
+  { timeout: 20000 },
+  async (t) => {
+    const dir = await mkdtemp(join(tmpdir(), 'teamsync-test-'))
+    let server, base
+    async function stop() {
+      if (server?.exitCode === null && !server.signalCode) {
+        const ended = once(server, 'exit')
+        server.kill()
+        await ended
+      }
+    }
+    async function start() {
+      server = spawn(process.execPath, ['server.js'], {
+        cwd: new URL('.', import.meta.url),
+        env: { ...process.env, PORT: '0', TEAMSYNC_MOCK_DIR: dir },
+        stdio: ['ignore', 'pipe', 'inherit'],
+      })
+      const [line] = await once(server.stdout, 'data')
+      base = String(line).trim().split(' ').at(-1)
+    }
+    t.after(async () => {
+      await stop()
+      await rm(dir, { recursive: true, force: true })
+    })
+    await start()
+    let token
+    async function api(path, method = 'GET', body, status = 200) {
+      const headers = {}
+      if (token) headers.Authorization = 'Bearer ' + token
+      if (body && !(body instanceof FormData)) {
+        headers['Content-Type'] = 'application/json'
+        body = JSON.stringify(body)
+      }
+      const response = await fetch(base + path, { method, headers, body })
+      assert.equal(response.status, status, method + ' ' + path)
+      if (status === 204) return
+      return response.headers.get('content-type')?.includes('application/json')
+        ? response.json()
+        : response.text()
+    }
+    await api('/state', 'GET', null, 401)
+    await api('/login', 'POST', {}, 400)
+    await api('/login', 'POST', { login: 'demo', password: 'wrong' }, 401)
+    const login = async (login) =>
+      (await api('/login', 'POST', { login, password: 'demo123' })).token
+    token = await login('demo')
+    const state = await api('/state')
+    const team = state.data.teams[0]
+    assert.equal(team.tasks.length, 10)
+    const path = '/teams/' + team.id + '/tasks'
+    const task = { ...team.tasks[0], id: 'check', status: 0 }
+    const created = await api(path, 'POST', { revision: state.revision, data: { task } }, 201)
+    const edit = path + '/check'
+    token = await login('vlad')
+    await api(edit, 'PATCH', { revision: state.revision, data: { task: { status: 1 } } }, 409)
+    await api(edit, 'PATCH', { revision: created.revision, data: { task: { status: 9 } } }, 400)
+    const file = new File(['Test file'], 'проект.txt', { type: 'text/plain' })
+    const files = [{ id: 'one', task: task.id, project: task.project, by: task.owner, file }]
+    const changed = await api(
+      edit,
+      'PATCH',
+      prepareUpdate(created.revision, { task: { status: 1 }, files }).body,
+    )
+    assert.equal((await api('/tasks/check')).status, 1)
+    const download = '/files/' + changed.data.teams[0].files[0].file.__blob
+    await stop()
+    await start()
+    await api('/state', 'GET', null, 401)
+    token = await login('demo')
+    assert.equal(await api(download), 'Test file')
+    const demoToken = token
+    const account = { login: 'test@example.com', password: 'test-demo', name: 'Тест' }
+    token = (await api('/register', 'POST', account)).token
+    assert.deepEqual(await api('/tasks'), [])
+    await api(download, 'GET', null, 404)
+    await api('/logout', 'POST', null, 204)
+    await api('/tasks', 'GET', null, 401)
+    token = demoToken
+    await api(edit, 'DELETE', { revision: changed.revision, data: {} })
+    await api('/tasks/check', 'GET', null, 404)
+    await api(download, 'GET', null, 404)
+  },
+)

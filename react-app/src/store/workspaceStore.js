@@ -1,9 +1,11 @@
+import { getWorkspace, saveWorkspace } from '../services/api.js'
 import { create } from 'zustand'
 import { load, save, StaleData } from '../lib/storage.js'
 import { normalize } from '../lib/education.js'
 import { initialTeam, newTeam, day } from '../data/team.js'
 
 const initial = {
+  account: null,
   db: null,
   revision: 0,
   temporary: false,
@@ -28,10 +30,19 @@ export const useWorkspaceStore = create((set, get) => ({
     set({ ...initial, loading: true, account })
     const seed = () => [account.scope ? newTeam('Моя команда', account.name) : initialTeam()]
     try {
-      const result = await load(account.scope)
+      const result = account.remote ? await getWorkspace(account.token) : await load(account.scope)
       if (current === generation)
-        set({ db: normalize(result.data || seed()), revision: result.revision, loading: false })
-    } catch {
+        set({
+          person: account.person || null,
+          db: normalize(result.data || seed()),
+          revision: result.revision,
+          loading: false,
+        })
+    } catch (error) {
+      if (account.remote) {
+        if (current === generation) set({ error: error.message, loading: false })
+        return
+      }
       if (current === generation) set({ db: normalize(seed()), temporary: true, loading: false })
     }
   },
@@ -42,15 +53,18 @@ export const useWorkspaceStore = create((set, get) => ({
     set({ busy: true, error: '' })
     const data = { teams, school }
     try {
-      const next = temporary ? revision : await save(data, revision, account.scope)
+      const next = account.remote
+        ? await saveWorkspace(account.token, revision, data, operation)
+        : { data, revision: temporary ? revision : await save(data, revision, account.scope) }
       if (generation !== current) return false
-      set({ db: data, revision: next })
+      set({ db: next.data, revision: next.revision })
       return true
     } catch (error) {
       if (generation === current)
         set({
-          error:
-            error instanceof StaleData
+          error: account.remote
+            ? error.message
+            : error instanceof StaleData
               ? 'Данные изменились в другом окне. Обновите страницу.'
               : 'Не удалось сохранить изменения. Проверьте свободное место в браузере.',
         })
