@@ -1,0 +1,160 @@
+Project TeamSync {
+  database_type: 'PostgreSQL'
+  Note: 'DevPoint · Проектная модель студенческих команд, задач и сдачи работ'
+}
+
+// Участники и набор
+Table users [headercolor: #377c91] {
+  id bigint [pk, increment]
+  name varchar(100) [not null]
+  email varchar(254) [unique]
+  github varchar(39) [unique]
+}
+
+Table teams [headercolor: #377c91] {
+  id bigint [pk, increment]
+  name varchar(100) [not null]
+  created_at timestamptz [not null, default: `now()`]
+}
+
+Table team_members [headercolor: #377c91] {
+  id bigint [pk, increment]
+  team_id bigint [not null, ref: > teams.id]
+  user_id bigint [not null, ref: > users.id]
+  role varchar(100) [not null]
+  indexes {
+    (team_id, user_id) [unique]
+  }
+}
+
+Table openings [headercolor: #377c91] {
+  id bigint [pk, increment]
+  team_id bigint [not null, ref: > teams.id]
+  role varchar(70) [not null]
+  skills text
+  description text [not null]
+  closed boolean [not null, default: false]
+}
+
+Table applications [headercolor: #377c91] {
+  id bigint [pk, increment]
+  opening_id bigint [not null, ref: > openings.id]
+  applicant_id bigint [not null, ref: > team_members.id]
+  candidate_name varchar(100) [not null]
+  message text [not null]
+  status varchar(16) [not null, default: 'pending']
+  checks {
+    `status IN ('pending', 'accepted', 'rejected')`
+  }
+}
+
+// Проекты и внутренняя проверка
+Table projects [headercolor: #6356b9] {
+  id bigint [pk, increment]
+  team_id bigint [not null, ref: > teams.id]
+  name varchar(100) [not null]
+  description text
+  due_date date
+  color smallint [not null, default: 0]
+  github_snapshot jsonb
+}
+
+Table tasks [headercolor: #6356b9] {
+  id bigint [pk, increment]
+  project_id bigint [not null, ref: > projects.id]
+  title varchar(100) [not null]
+  description text
+  status smallint [not null, default: 0, note: '0 — в планах, 1 — в работе, 2 — на проверке, 3 — готово']
+  priority smallint [not null, default: 1, note: '0 — низкий, 1 — средний, 2 — высокий']
+  points smallint [not null, default: 1]
+  due_date date
+  completed_on date
+  checks {
+    `status BETWEEN 0 AND 3`
+    `priority BETWEEN 0 AND 2`
+    `points > 0`
+  }
+}
+
+Table task_assignees [headercolor: #6356b9] {
+  id bigint [pk, increment]
+  member_id bigint [not null, ref: > team_members.id]
+  task_id bigint [not null, ref: > tasks.id]
+  is_primary boolean [not null, default: false]
+  indexes {
+    (task_id, member_id) [unique]
+  }
+  Note: 'Для задачи выбирается один основной исполнитель. Остальные участники — соисполнители.'
+}
+
+Table task_events [headercolor: #6356b9] {
+  id bigint [pk, increment]
+  task_id bigint [not null, ref: > tasks.id]
+  author_id bigint [not null, ref: > team_members.id]
+  action varchar(80) [not null]
+  body text
+  created_at timestamptz [not null, default: `now()`]
+}
+
+// Дисциплины, выдача заданий и версии работ
+Table courses [headercolor: #247761] {
+  id bigint [pk, increment]
+  teacher_id bigint [not null, ref: > users.id]
+  name varchar(100) [not null]
+}
+
+Table assignments [headercolor: #247761] {
+  id bigint [pk, increment]
+  course_id bigint [not null, ref: > courses.id]
+  title varchar(120) [not null]
+  brief text [not null]
+  due_date date [not null]
+}
+
+Table assignment_projects [headercolor: #247761] {
+  id bigint [pk, increment]
+  assignment_id bigint [not null, ref: > assignments.id]
+  project_id bigint [not null, ref: > projects.id]
+  indexes {
+    (assignment_id, project_id) [unique]
+  }
+}
+
+Table submissions [headercolor: #247761] {
+  id bigint [pk, increment]
+  target_id bigint [not null, ref: > assignment_projects.id]
+  author_id bigint [not null, ref: > team_members.id]
+  version_no integer [not null]
+  body text
+  link text
+  submitted_at timestamptz [not null, default: `now()`]
+  snapshot jsonb [not null, note: 'Задачи и вклад участников в момент сдачи']
+  grade smallint
+  feedback text
+  reviewed_at timestamptz
+  indexes {
+    (target_id, version_no) [unique]
+  }
+  checks {
+    `version_no > 0`
+    `grade BETWEEN 2 AND 5`
+    `grade IS NULL OR reviewed_at IS NOT NULL`
+  }
+}
+
+// Файл прикрепляется к одному объекту. Содержимое хранится отдельно.
+Table files [headercolor: #6356b9] {
+  id bigint [pk, increment]
+  project_id bigint [ref: > projects.id]
+  event_id bigint [ref: > task_events.id]
+  submission_id bigint [ref: > submissions.id]
+  uploaded_by bigint [not null, ref: > team_members.id]
+  name text [not null]
+  mime_type text
+  size_bytes bigint [not null]
+  storage_key text [not null, unique]
+  checks {
+    `num_nonnulls(project_id, event_id, submission_id) = 1`
+    `size_bytes >= 0`
+  }
+}
