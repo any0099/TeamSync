@@ -961,3 +961,39 @@ nav a {
   color: var(--violet);
   margin: 18px;
 }
+
+.Theme button.addButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 16px;
+  min-height: 42px;
+  gap: 8px;
+  line-height: 20px;
+}
+.addButton svg {
+  flex: none;
+  margin: 0;
+}
+.ticket button.deleteTask {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  border-radius: 8px;
+  cursor: pointer;
+}
+.ticket button.deleteTask:hover {
+  background: #ffeef0;
+}
+.ticket button.deleteTask:hover svg {
+  color: #b12240;
+}
+dialog .pair > label {
+  min-width: 0;
+}
+dialog input[type='date'] {
+  min-width: 0;
+  max-width: 100%;
+}

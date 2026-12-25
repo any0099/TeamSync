@@ -284,7 +284,11 @@ function Workspace({
     }
     change(t, status, stages[status])
   }
-  if (!shared && ((route === 'details' && !detail) || (params.projectId && !project)))
+  if (
+    !shared &&
+    kind !== 'remove' &&
+    ((route === 'details' && !detail) || (params.projectId && !project))
+  )
     return <NotFound />
   const props = { team, user, show, go }
   const edu = {
@@ -399,13 +403,18 @@ function Workspace({
           {page === 'tasks' && <MyTasks {...props} />}
           {page === 'board' && !project && <Projects {...props} />}
           {page === 'board' && project && (
-            <Board key={project.id} {...props} project={project} move={move}
+            <Board
+              key={project.id}
+              {...props}
+              project={project}
+              move={move}
               changePriority={(task, priority) =>
                 patch(
-                  { tasks: team.tasks.map((t) => t.id === task.id ? { ...t, priority } : t) },
+                  { tasks: team.tasks.map((t) => (t.id === task.id ? { ...t, priority } : t)) },
                   { method: 'PATCH', teamId: team.id, id: task.id, priority },
                 )
-              } />
+              }
+            />
           )}
           {page === 'sample' && (
             <div className="sample">
@@ -607,20 +616,28 @@ function Workspace({
               task={task}
               change={change}
               edit={() => show('task', task.id)}
-              remove={() => show('remove', task.id)}
+              remove={() => setModal({ kind: 'remove', id: task.id, fromDetails: true })}
             />
           )}
           {kind === 'remove' && task && (
             <>
               <p>Удалить «{task.title}» вместе с историей и вложениями?</p>
               <div className="inline">
-                <button className="outline" onClick={() => show('details', task.id)}>
+                <button
+                  className="outline"
+                  onClick={() =>
+                    modal.fromDetails ? setModal({ kind: 'details', id: task.id }) : show()
+                  }
+                >
                   Отмена
                 </button>
                 <button
                   className="danger"
                   onClick={async () => {
-                    if (await removeTask(taskContext, task.id)) show()
+                    if (await removeTask(taskContext, task.id)) {
+                      if (route === 'details') go('board', task.project)
+                      else setModal({})
+                    }
                   }}
                 >
                   Удалить

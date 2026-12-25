@@ -162,6 +162,7 @@ export default function Welcome({ mode }) {
                 <input
                   required
                   name="name"
+                  pattern=".*\S.*"
                   autoComplete="name"
                   maxLength={60}
                   placeholder="Алексей Петров"
@@ -184,6 +185,8 @@ export default function Welcome({ mode }) {
               <input
                 type="password"
                 name="password"
+                pattern={register ? '.*\\S.*' : undefined}
+                title="Пароль не может состоять только из пробелов"
                 required
                 minLength={register ? 8 : 1}
                 maxLength={128}

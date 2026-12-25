@@ -1,4 +1,3 @@
-import { Button } from '@consta/uikit/Button'
 import { Badge as Status } from '@consta/uikit/Badge'
 import { Session } from '../lib/session'
 import { useContext, useEffect, useRef } from 'react'
@@ -64,7 +63,10 @@ export function Modal({ title, close, children }) {
   )
 }
 export const Add = ({ onClick, children }) => (
-  <Button className="accent" type="button" label={children} iconLeft={Plus} onClick={onClick} />
+  <button className="accent addButton" type="button" onClick={onClick}>
+    <Plus size={18} aria-hidden="true" />
+    {children}
+  </button>
 )
 export const Dot = ({ color }) => <i style={{ background: colors[color] }} className="dot" />
 export const Badge = ({ status }) => (

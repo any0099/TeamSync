@@ -5,7 +5,7 @@ import { existsSync, readFileSync, writeFileSync, mkdirSync } from 'node:fs'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { openStorage, readUpdate } from '../react-app/attachments.mjs'
-import { valid } from '../react-app/validation.mjs'
+import { valid, validDate } from '../react-app/validation.mjs'
 import { newTeam, day } from '../react-app/src/data/team.js'
 import { normalize } from '../react-app/src/lib/education.js'
 
@@ -48,7 +48,7 @@ app.post(['/login', '/register'], express.json({ limit: '4kb' }), async (req, re
     typeof login !== 'string' ||
     !login.trim() ||
     typeof password !== 'string' ||
-    !password ||
+    !password.trim() ||
     password.length > 128
   )
     return fail(res, 400, 'Введите логин и пароль.')
@@ -57,7 +57,7 @@ app.post(['/login', '/register'], express.json({ limit: '4kb' }), async (req, re
   const file = join(root, 'accounts.json')
   const accounts = () => (existsSync(file) ? JSON.parse(readFileSync(file, 'utf8')) : [])
   let user = users.find((u) => u.login === id)
-  if (req.path === '/register') {
+  if (req.path.toLowerCase().replace(/\/$/, '') === '/register') {
     if (
       typeof name !== 'string' ||
       !name.trim() ||
@@ -80,6 +80,7 @@ app.post(['/login', '/register'], express.json({ limit: '4kb' }), async (req, re
       : user?.password === password
     if (!ok) return fail(res, 401, 'Неверный логин или пароль.')
   }
+  for (const [key, session] of sessions) if (session.expires <= Date.now()) sessions.delete(key)
   const token = random()
   sessions.set(token, { user, expires: Date.now() + 8 * 3600000 })
   res.json({ name: user.name, person: user.person, token, remote: true })
@@ -153,18 +154,44 @@ async function update(req, res) {
       copy.log = team.log.filter((x) => x.task !== id)
       copy.files = team.files.filter((f) => f.task !== id)
     } else {
-      const task = { ...prev, ...data?.task }
+      if (!data?.task || !Object.keys(data.task).length)
+        return fail(res, 400, 'Нет полей для сохранения.')
+      const task = { ...prev, ...data.task }
+      if (!validDate(task.due))
+        return fail(res, 400, 'Укажите существующую дату выполнения с 2000 по 2100 год.')
+      if (!team.users.some((u) => u.id === task.owner))
+        return fail(res, 400, 'Выберите исполнителя из команды.')
+      if (!team.projects.some((p) => p.id === task.project))
+        return fail(res, 400, 'Выберите проект команды.')
+      if (typeof task.title === 'string') task.title = task.title.trim()
+      if (!Number.isInteger(task.points) || task.points < 1 || task.points > 8)
+        return fail(res, 400, 'Укажите сложность от 1 до 8 баллов.')
       if (!id || task.id !== id || typeof task.title !== 'string' || !task.title.trim())
         return fail(res, 400, 'Укажите название задачи.')
-      if (![0, 1, 2].includes(task.priority)) return fail(res, 400, 'Недопустимый приоритет задачи.')
+      if (![0, 1, 2].includes(task.priority))
+        return fail(res, 400, 'Недопустимый приоритет задачи.')
       if (task.status !== 3) delete task.completed
       else task.completed ||= day()
       copy.tasks = add ? [task, ...team.tasks] : team.tasks.map((t) => (t.id === id ? task : t))
+      if (data.entry && (data.entry.task !== id || !team.users.some((u) => u.id === data.entry.by)))
+        return fail(res, 400, 'Ошибка в истории задачи.')
       if (data.entry) copy.log = [data.entry, ...team.log].slice(0, 60)
-      if (data.files) copy.files = data.files
+      if (data.files !== undefined) {
+        if (!Array.isArray(data.files)) return fail(res, 400, 'Некорректный список вложений.')
+        // Изменяя одну карточку, нельзя удалить файлы других задач и проекта.
+        copy.files = [
+          ...data.files.filter((f) => f.task === id),
+          ...team.files.filter((f) => f.task !== id),
+        ]
+      }
     }
     next = { ...old.data, teams: old.data.teams.map((t) => (t === team ? copy : t)) }
   }
+  if (
+    Array.isArray(next?.teams) &&
+    next.teams.some((t) => Array.isArray(t?.projects) && t.projects.some((p) => !validDate(p?.due)))
+  )
+    return fail(res, 400, 'Проверьте дату завершения проекта. Допустимы годы с 2000 по 2100.')
   if (!valid(next)) return fail(res, 400, 'Проверьте поля и связи объектов.')
   const record = { revision: revision + 1, data: next }
   if (Buffer.byteLength(JSON.stringify(record)) > 4 * 1024 * 1024)
@@ -181,6 +208,7 @@ app.delete('/teams/:teamId/tasks/:id', update)
 app.use((req, res) => fail(res, 404, 'Нет такого адреса API.'))
 app.use((error, req, res, next) => {
   if (res.headersSent) return next(error)
+  if (error.status === 415) return fail(res, 415, 'Ожидается JSON или форма.')
   if (error.status === 413) return fail(res, 413, 'Превышен лимит загрузки.')
   if (error.status === 400 || error instanceof SyntaxError || error instanceof TypeError)
     return fail(res, 400, 'Некорректные данные запроса.')

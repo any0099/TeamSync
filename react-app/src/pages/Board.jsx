@@ -1,7 +1,7 @@
 import { Card } from '@consta/uikit/Card'
 import { authors } from '../lib/education'
 import { useState } from 'react'
-import { ArrowLeft, Pencil, MessageSquare, GripVertical, CalendarDays } from 'lucide-react'
+import { Trash2, ArrowLeft, Pencil, MessageSquare, GripVertical, CalendarDays } from 'lucide-react'
 import { stages, priorities, dateLabel } from '../data/team'
 import { Avatar, Add, Due, Dot } from '../components/Kit'
 
@@ -93,7 +93,7 @@ export default function Board({ project, team, go, show, move, changePriority })
         </button>
         <span className="due">
           <CalendarDays />
-          {dateLabel(project.due)}
+          {project.due ? 'Срок проекта · ' + dateLabel(project.due) : 'Срок проекта не задан'}
         </span>
       </div>
       {filtered && visible.length === 0 && (
@@ -138,7 +138,18 @@ export default function Board({ project, team, go, show, move, changePriority })
                     >
                       {priorities[t.priority]} ↻
                     </button>
-                    <GripVertical />
+                    <div className="inline">
+                      <button
+                        type="button"
+                        className="deleteTask"
+                        title="Удалить задачу"
+                        aria-label={'Удалить задачу — ' + t.title}
+                        onClick={() => show('remove', t.id)}
+                      >
+                        <Trash2 size={17} />
+                      </button>
+                      <GripVertical />
+                    </div>
                   </div>
                   <button onClick={() => show('details', t.id)}>
                     <strong>{t.title}</strong>

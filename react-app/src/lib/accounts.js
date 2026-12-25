@@ -21,6 +21,8 @@ export async function account(form, register) {
   const key = 'teamsync.local.user:' + email
   if (register) {
     const name = form.get('name').trim()
+    if (password.length < 8 || !password.trim())
+      throw Error('Введите пароль от 8 символов, не только пробелы.')
     if (!name) throw Error('Укажите имя.')
     const salt = crypto.getRandomValues(new Uint8Array(16))
     const hash = await verifier(password, salt)

@@ -3,7 +3,7 @@ import { BookOpen, CalendarDays, Send, ArrowRight, GraduationCap } from 'lucide-
 import { uid, day } from '../data/team'
 import { dateTime, shortDate, last, stateOf, stats, snapshot, number } from '../lib/education'
 import { Modal, Add } from '../components/Kit'
-import { Attachment, FileInput } from '../components/Forms'
+import { Attachment, FileInput, DueField } from '../components/Forms'
 
 function CourseForm({ create }) {
   return (
@@ -58,10 +58,7 @@ function JobForm({ course, teams, create }) {
         Требования
         <textarea name="brief" required maxLength="3000" />
       </label>
-      <label>
-        Срок сдачи
-        <input type="date" name="due" required defaultValue={day(7)} />
-      </label>
+      <DueField label="Дата сдачи задания" required initial={day(7)} />
       <fieldset>
         <legend>Проекты команд</legend>
         {teams.map((t) => (
@@ -196,7 +193,13 @@ function Submission({ team, job, target, teacher, user, course, update }) {
             <>
               <label>
                 Ссылка на работу
-                <input type="url" pattern="https?://.+" name="link" placeholder="https://…" />
+                <input
+                  type="url"
+                  maxLength={2048}
+                  pattern="https?://.+"
+                  name="link"
+                  placeholder="https://…"
+                />
               </label>
               <FileInput label="Добавить файлы" />
             </>

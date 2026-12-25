@@ -57,7 +57,26 @@ test(
     token = await login('demo')
     const state = await api('/state')
     const team = state.data.teams[0]
-    assert.equal(team.tasks.length, 10)
+    assert.equal(team.tasks.length, 1)
+    assert.equal(team.projects.length, 1)
+    assert.deepEqual([team.tasks[0].owner, ...team.tasks[0].helpers].sort(), ['a', 'b'])
+    for (const invalid of [
+      { name: '   ' },
+      { due: '123231-01-01' },
+      { due: '2026-02-29' },
+      { color: -1 },
+    ]) {
+      const bad = structuredClone(state)
+      Object.assign(bad.data.teams[0].projects[0], invalid)
+      await api('/state', 'PUT', bad, 400)
+    }
+    await api(
+      '/register',
+      'POST',
+      { login: 'blank@example.com', password: '        ', name: 'Тест' },
+      400,
+    )
+    assert.deepEqual(await api('/state'), state)
     const path = '/teams/' + team.id + '/tasks'
     const task = { ...team.tasks[0], id: 'check', status: 0 }
     const created = await api(path, 'POST', { revision: state.revision, data: { task } }, 201)
@@ -65,6 +84,25 @@ test(
     token = await login('vlad')
     await api(edit, 'PATCH', { revision: state.revision, data: { task: { status: 1 } } }, 409)
     await api(edit, 'PATCH', { revision: created.revision, data: { task: { status: 9 } } }, 400)
+    for (const patch of [
+      { title: '   ' },
+      { due: '123231-01-01' },
+      { due: '2027-02-29' },
+      { points: 0 },
+      { points: 1.5 },
+      { points: '2' },
+      { points: 9 },
+      { project: 'unknown' },
+      { description: 'x'.repeat(2001) },
+      { title: 'x'.repeat(101) },
+      { helpers: ['b', 'b'] },
+      { priority: -1 },
+      { helpers: ['a'] },
+      { owner: 'unknown' },
+    ]) {
+      await api(edit, 'PATCH', { revision: created.revision, data: { task: patch } }, 400)
+    }
+    assert.equal((await api('/state')).revision, created.revision)
     const file = new File(['Test file'], 'проект.txt', { type: 'text/plain' })
     const files = [{ id: 'one', task: task.id, project: task.project, by: task.owner, file }]
     const changed = await api(
@@ -73,6 +111,11 @@ test(
       prepareUpdate(created.revision, { task: { status: 1 }, files }).body,
     )
     assert.equal((await api('/tasks/check')).status, 1)
+    const second = await api(path + '/t2', 'PATCH', {
+      revision: changed.revision,
+      data: { task: { priority: 2, points: 6, due: '2028-02-29' }, files: [] },
+    })
+    assert.equal(second.data.teams[0].files.length, 1)
     const download = '/files/' + changed.data.teams[0].files[0].file.__blob
     await stop()
     await start()
@@ -87,7 +130,9 @@ test(
     await api('/logout', 'POST', null, 204)
     await api('/tasks', 'GET', null, 401)
     token = demoToken
-    await api(edit, 'DELETE', { revision: changed.revision, data: {} })
+    await api(edit, 'DELETE', { revision: second.revision, data: {} })
+    assert.equal((await api('/tasks/t2')).points, 6)
+    await api(edit, 'DELETE', { revision: second.revision + 1, data: {} }, 404)
     await api('/tasks/check', 'GET', null, 404)
     await api(download, 'GET', null, 404)
   },
