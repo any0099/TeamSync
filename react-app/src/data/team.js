@@ -21,11 +21,15 @@ export const dateLabel = (date) =>
             month: 'short',
             year: date.slice(0, 4) !== day().slice(0, 4) ? 'numeric' : undefined,
           })
-export function newTeam(name, owner) {
+export function newTeam(name, owner, demoPerson) {
+  const creator = { id: demoPerson || uid(), name: owner, role: 'Основатель' }
+  const users = demoPerson
+    ? [creator, ...roster.filter((u) => u.id !== demoPerson).map((u) => ({ ...u }))]
+    : [creator]
   return {
     id: uid(),
     name,
-    users: [{ id: uid(), name: owner, role: 'Руководитель' }],
+    users,
     projects: [],
     tasks: [],
     log: [],
@@ -76,6 +80,7 @@ export function initialTeam() {
   team.projects = [
     {
       id: 'web',
+      kind: 'study',
       name: 'TeamSync',
       description: 'Рабочее пространство студенческой команды',
       color: 0,
@@ -89,7 +94,7 @@ export function initialTeam() {
       project: 'web',
       owner: 'a',
       helpers: [],
-      reviewer: 'b',
+      reviewer: '',
       description: '',
       status: 0,
       priority: 1,

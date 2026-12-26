@@ -4,7 +4,7 @@ import { collect, validate } from '../lib/github'
 import { dateTime } from '../lib/education'
 import { ProjectPicker } from './Contribution'
 
-export function GitPanel({ team, patch, selected, go }) {
+export function GitPanel({ team, patch, selected, go, manage }) {
   const [pid, set] = useState(selected || team.projects[0]?.id)
   const project = team.projects.find((p) => p.id === pid)
   if (!project)
@@ -17,14 +17,23 @@ export function GitPanel({ team, patch, selected, go }) {
     <section>
       <div className="between heading">
         <h1>Активность GitHub</h1>
-        <ProjectPicker team={team} id={pid} choose={set} />
+        {!selected && team.projects.length > 1 && (
+          <ProjectPicker team={team} id={pid} choose={set} />
+        )}
       </div>
-      <Connection key={pid} project={project} team={team} patch={patch} go={go} />
+      <Connection
+        key={pid}
+        manage={manage && !project.finish}
+        project={project}
+        team={team}
+        patch={patch}
+        go={go}
+      />
     </section>
   )
 }
 
-function Connection({ project, team, patch, go }) {
+function Connection({ project, team, patch, go, manage }) {
   const [busy, wait] = useState(false),
     [error, warn] = useState('')
   const git = project.git
@@ -77,58 +86,64 @@ function Connection({ project, team, patch, go }) {
   const names = [...new Set(git?.entries.map((x) => x.user || '') || [])]
   return (
     <>
-      <div className="block card job">
-        <h2 className="inline">
-          <GitPullRequest />
-          Открытый репозиторий
-        </h2>
-        <form onSubmit={sync}>
-          <label>
-            Адрес GitHub
-            <input
-              name="repo"
-              required
-              defaultValue={git?.repo || ''}
-              placeholder="owner/repository"
-            />
-          </label>
-          <div className="inline wrap">
-            <button className="accent" disabled={busy}>
-              <RefreshCw />
-              {busy ? 'Загрузка…' : 'Получить активность'}
-            </button>
-            {git && (
-              <button type="button" className="plain" disabled={busy} onClick={() => save(null)}>
-                Отвязать
+      {manage ? (
+        <div className="block card job">
+          <h2 className="inline">
+            <GitPullRequest />
+            Открытый репозиторий
+          </h2>
+          <form onSubmit={sync}>
+            <label>
+              Адрес GitHub
+              <input
+                name="repo"
+                required
+                defaultValue={git?.repo || ''}
+                placeholder="owner/repository"
+              />
+            </label>
+            <div className="inline wrap">
+              <button className="accent" disabled={busy}>
+                <RefreshCw />
+                {busy ? 'Загрузка…' : 'Получить активность'}
               </button>
-            )}
-          </div>
-        </form>
-        <details>
-          <summary>Импорт снимка из файла</summary>
+              {git && (
+                <button type="button" className="plain" disabled={busy} onClick={() => save(null)}>
+                  Отвязать
+                </button>
+              )}
+            </div>
+          </form>
+          <details>
+            <summary>Импорт снимка из файла</summary>
+            <p>
+              Если браузер не подключается к API, выполните в папке react-app команду{' '}
+              <code>npm run activity -- owner/repository</code> и выберите полученный JSON.
+            </p>
+            <input
+              aria-label="Снимок GitHub"
+              type="file"
+              accept=".json"
+              onChange={importFile}
+              disabled={busy}
+            />
+          </details>
+          {error && (
+            <p className="late" role="alert">
+              {error}
+            </p>
+          )}
           <p>
-            Если браузер не подключается к API, выполните в папке react-app команду{' '}
-            <code>npm run activity -- owner/repository</code> и выберите полученный JSON.
+            Только чтение. До 100 коммитов основной ветки и 10 последних обновлённых PR, до 100
+            проверок каждого PR. Снимок обновляется по кнопке. Логин GitHub задаётся в разделе
+            «Участники».
           </p>
-          <input
-            aria-label="Снимок GitHub"
-            type="file"
-            accept=".json"
-            onChange={importFile}
-            disabled={busy}
-          />
-        </details>
-        {error && (
-          <p className="late" role="alert">
-            {error}
-          </p>
-        )}
-        <p>
-          Только чтение. До 100 коммитов основной ветки и 10 последних обновлённых PR, до 100
-          проверок каждого PR. Снимок обновляется по кнопке. Логин GitHub задаётся в разделе
-          «Участники».
+        </div>
+      ) : (
+        <p className="card block">
+          Настраивать репозиторий и обновлять активность могут лидер и координаторы.
         </p>
-      </div>
+      )}
       {git && (
         <>
           <div className="block card">

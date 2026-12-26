@@ -108,10 +108,17 @@ export const useWorkspaceStore = create((set, get) => ({
   },
   addTask: (ctx, task) => commitTask(ctx, task, 'Новая задача', 'POST'),
   editTask: (ctx, task) => commitTask(ctx, task, 'Задача изменена', 'PATCH'),
-  setStatus: (ctx, task, status, action, text, files) => {
+  setStatus: (ctx, task, status, action, text, files, minutes, assignedTo) => {
     const history = [
       ...task.history,
-      { by: ctx.user.id, action, text, date: new Date().toLocaleString('ru') },
+      {
+        by: ctx.user.id,
+        action,
+        text,
+        minutes,
+        ...(assignedTo ? { assignedTo } : {}),
+        date: new Date().toLocaleString('ru'),
+      },
     ]
     const next = {
       ...task,

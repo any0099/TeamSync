@@ -1,5 +1,12 @@
-import { projectUsers, reviewBy } from '../lib/project'
-import { authors } from '../lib/education'
+import {
+  projectUsers,
+  reviewBy,
+  reviewers,
+  withoutMessage,
+  archived,
+  hasOpenSteps,
+} from '../lib/project'
+import { authors, minutesSpent, workTime } from '../lib/education'
 import { Invite } from './Invites'
 import { Session } from '../lib/session'
 import { readAttachment, uploadLimit } from '../lib/uploads'
@@ -45,7 +52,7 @@ function Field({ label, name, initial = '', required = false }) {
     </label>
   )
 }
-export function ProjectForm({ project: p, submit }) {
+export function ProjectForm({ project: p, assigned, submit }) {
   const [color, setColor] = useState(p?.color ?? 0)
   return (
     <form
@@ -55,6 +62,7 @@ export function ProjectForm({ project: p, submit }) {
         submit({
           ...p,
           id: p?.id || uid(),
+          kind: assigned ? 'study' : f.get('kind'),
           name: f.get('name').trim(),
           description: f.get('description').trim(),
           due: f.get('due'),
@@ -63,15 +71,36 @@ export function ProjectForm({ project: p, submit }) {
       }}
     >
       <Field name="name" label="Название проекта" initial={p?.name} required />
-      <Field name="description" label="Описание" initial={p?.description} />
-      <DueField label="Дата завершения проекта (необязательно)" initial={p?.due} />
+      <label>
+        Цель и описание
+        <textarea name="description" maxLength={2000} defaultValue={p?.description} />
+      </label>
+      <div className="pair">
+        <label>
+          Тип проекта
+          <select
+            name="kind"
+            disabled={assigned}
+            defaultValue={assigned ? 'study' : (p?.kind ?? 'regular')}
+          >
+            <option value="regular">Обычный</option>
+            <option value="study">Учебный</option>
+          </select>
+        </label>
+        <DueField label="Завершить до" initial={p?.due} />
+      </div>
+      <small>
+        {assigned
+          ? 'У проекта есть учебное задание. Тип проекта закреплён.'
+          : 'Преподаватель с приглашением видит только учебные проекты.'}
+      </small>
       <span>Цвет обложки</span>
       <ColorPicker value={color} choose={setColor} />
       <button className="accent">{p ? 'Сохранить' : 'Создать проект'}</button>
     </form>
   )
 }
-export function PersonForm({ member, isTeam = false, submit }) {
+export function PersonForm({ member, isTeam = false, ownerName, submit }) {
   return (
     <form
       onSubmit={(e) => {
@@ -93,9 +122,9 @@ export function PersonForm({ member, isTeam = false, submit }) {
         required
       />
       <Field
-        label={isTeam ? 'Имя руководителя' : 'Роль в команде'}
+        label={isTeam ? 'Имя лидера' : 'Роль в работе'}
         name="role"
-        initial={member?.role}
+        initial={isTeam ? ownerName : member?.role}
         required
       />
       {!isTeam && (
@@ -117,19 +146,15 @@ export function PersonForm({ member, isTeam = false, submit }) {
     </form>
   )
 }
-export function TaskForm({ task: t, project, team, user, submit, canInvite, connected }) {
-  const projects = team.projects.filter((p) => projectUsers(team, p.id).includes(user))
+export function TaskForm({ task: t, project, team, user, submit, canInvite, initialDue }) {
+  const projects = team.projects.filter((p) => !p.finish && projectUsers(team, p.id).includes(user))
   const [selected, select] = useState(
     t?.project || projects.find((p) => p.id === project)?.id || projects[0]?.id,
   )
   const members = projectUsers(team, selected)
   const [owner, setOwner] = useState(t?.owner || user.id)
   const [helpers, help] = useState(t?.helpers || [])
-  const [reviewer, assign] = useState(t?.reviewer || '')
-  const candidates = members.filter(
-    (u) => u.id !== owner && !helpers.includes(u.id) && (!connected || connected.includes(u.id)),
-  )
-  const chosen = candidates.find((u) => u.id === reviewer) || candidates[0]
+  const [steps, setSteps] = useState(t?.steps || [])
   return (
     <form
       onSubmit={(e) => {
@@ -142,7 +167,8 @@ export function TaskForm({ task: t, project, team, user, submit, canInvite, conn
           title: data.title.trim(),
           description: data.description.trim(),
           priority: +data.priority,
-          reviewer: chosen?.id || '',
+          reviewer: '',
+          steps: steps.map((x) => ({ ...x, title: x.title.trim() })),
           helpers: new FormData(e.currentTarget)
             .getAll('helpers')
             .filter((id) => id !== data.owner),
@@ -156,25 +182,28 @@ export function TaskForm({ task: t, project, team, user, submit, canInvite, conn
         Описание
         <textarea name="description" defaultValue={t?.description} maxLength={2000} />
       </label>
-      <label>
-        Проект
-        <select
-          name="project"
-          value={selected}
-          onChange={(e) => {
-            select(e.target.value)
-            setOwner(user.id)
-            help([])
-            assign('')
-          }}
-        >
-          {projects.map((p) => (
-            <option key={p.id} value={p.id}>
-              {p.name}
-            </option>
-          ))}
-        </select>
-      </label>
+      {projects.length === 1 ? (
+        <input type="hidden" name="project" value={selected} />
+      ) : (
+        <label>
+          Проект
+          <select
+            name="project"
+            value={selected}
+            onChange={(e) => {
+              select(e.target.value)
+              setOwner(user.id)
+              help([])
+            }}
+          >
+            {projects.map((p) => (
+              <option key={p.id} value={p.id}>
+                {p.name}
+              </option>
+            ))}
+          </select>
+        </label>
+      )}
       <label>
         Исполнитель
         <select
@@ -187,54 +216,13 @@ export function TaskForm({ task: t, project, team, user, submit, canInvite, conn
         >
           {members.map((u) => (
             <option key={u.id} value={u.id}>
-              {u.name}
+              {u.name} · {u.role}
             </option>
           ))}
         </select>
       </label>
-      {(members.length > 1 || canInvite) && (
-        <fieldset>
-          <legend>Соисполнители</legend>
-          {members
-            .filter((u) => u.id !== owner)
-            .map((u) => (
-              <label key={u.id} className="choice">
-                <input
-                  type="checkbox"
-                  name="helpers"
-                  value={u.id}
-                  checked={helpers.includes(u.id)}
-                  onChange={(e) =>
-                    help(
-                      e.target.checked ? [...helpers, u.id] : helpers.filter((id) => id !== u.id),
-                    )
-                  }
-                />
-                {u.name}
-              </label>
-            ))}
-          {canInvite && <Invite key={selected} team={team} project={selected} />}
-        </fieldset>
-      )}
-      {chosen ? (
-        <label>
-          Проверяющий
-          <select name="reviewer" value={chosen.id} onChange={(e) => assign(e.target.value)}>
-            {candidates.map((u) => (
-              <option key={u.id} value={u.id}>
-                {u.name}
-              </option>
-            ))}
-          </select>
-        </label>
-      ) : (
-        <div className="reviewHint">
-          Задачу можно сохранить. Для сдачи нужен проверяющий. Пригласите коллегу с аккаунтом или
-          уберите его из соисполнителей.
-        </div>
-      )}
       <div className="pair">
-        <DueField label="Выполнить до" initial={t?.due} />
+        <DueField label="Выполнить до" initial={t?.due || initialDue} />
         <label>
           Приоритет
           <select name="priority" defaultValue={t?.priority ?? 1}>
@@ -246,6 +234,74 @@ export function TaskForm({ task: t, project, team, user, submit, canInvite, conn
           </select>
         </label>
       </div>
+      <details
+        className="moreTask"
+        open={!!(t?.steps?.length || t?.helpers?.length)}
+        onInvalidCapture={(e) => {
+          e.currentTarget.open = true
+        }}
+      >
+        <summary>Дополнительно</summary>{' '}
+        {(members.length > 1 || canInvite) && (
+          <fieldset>
+            <legend>Соисполнители</legend>
+            {members
+              .filter((u) => u.id !== owner)
+              .map((u) => (
+                <label key={u.id} className="choice">
+                  <input
+                    type="checkbox"
+                    name="helpers"
+                    value={u.id}
+                    checked={helpers.includes(u.id)}
+                    onChange={(e) =>
+                      help(
+                        e.target.checked ? [...helpers, u.id] : helpers.filter((id) => id !== u.id),
+                      )
+                    }
+                  />
+                  {u.name}
+                </label>
+              ))}
+            {canInvite && <Invite key={selected} team={team} project={selected} />}
+          </fieldset>
+        )}
+        <fieldset className="stepEditor">
+          <legend>Чек-лист</legend>
+          {steps.map((x, i) => (
+            <div className="inline" key={i}>
+              <input
+                aria-label={'Шаг ' + (i + 1)}
+                required
+                maxLength={160}
+                pattern={'.*\\S.*'}
+                value={x.title}
+                placeholder="Что нужно сделать?"
+                onChange={(e) =>
+                  setSteps(steps.map((y, j) => (j === i ? { ...y, title: e.target.value } : y)))
+                }
+              />
+              <button
+                type="button"
+                className="icon"
+                aria-label={'Удалить шаг ' + (i + 1)}
+                onClick={() => setSteps(steps.filter((_, j) => i !== j))}
+              >
+                <Trash2 />
+              </button>
+            </div>
+          ))}
+          {steps.length < 30 && (
+            <button
+              className="plain"
+              type="button"
+              onClick={() => setSteps([...steps, { title: '', done: false }])}
+            >
+              + Добавить шаг
+            </button>
+          )}
+        </fieldset>
+      </details>{' '}
       <button className="accent">{t ? 'Сохранить' : 'Создать задачу'}</button>
     </form>
   )
@@ -341,7 +397,7 @@ export function FileForm({ team, submit, initial, user }) {
         Проект
         <select name="project" value={selected} onChange={(e) => choose(e.target.value)}>
           {team.projects
-            .filter((p) => projectUsers(team, p.id).includes(user))
+            .filter((p) => !p.finish && projectUsers(team, p.id).includes(user))
             .map((p) => (
               <option key={p.id} value={p.id}>
                 {p.name}
@@ -368,10 +424,41 @@ export function FileForm({ team, submit, initial, user }) {
   )
 }
 
-export function TaskDetails({ team, task: t, edit, remove, change, user, guest }) {
+export function TaskDetails({
+  team,
+  task: t,
+  edit,
+  remove,
+  change,
+  user,
+  manage,
+  patch,
+  toggleStep,
+  intent,
+}) {
   const reviewer = reviewBy(team, t)
+  const leader = reviewBy(team)?.id === user.id
+  const options = reviewers(team, t)
+  const canSubmit =
+    authors(t).includes(user.id) &&
+    t.status < 2 &&
+    !!options.length &&
+    intent !== 'Завершить без проверки'
+  async function erase(i) {
+    if (!window.confirm('Удалить комментарий и его вложения? Учтённое время сохранится.')) return
+    const history = t.history.map((h, n) => (n === i ? { ...h, text: '', deleted: true } : h))
+    await patch({
+      tasks: team.tasks.map((x) => (x.id === t.id ? { ...t, history } : x)),
+      files: team.files.filter((f) => f.task !== t.id || f.entry !== i),
+    })
+  }
   const working = authors(t).includes(user.id)
-  const checking = reviewer?.id === user.id && !working
+  const checking = reviewer?.id === user.id
+  const locked = archived(team, t.project)
+  const pending = hasOpenSteps(t)
+  const lastResult = t.history.findLast((h) =>
+    ['Работа принята', 'Завершено лидером'].includes(h.action),
+  )
   const member = projectUsers(team, t.project).includes(user)
   const [error, setError] = useState('')
   const owner = team.users.find((u) => u.id === t.owner)
@@ -381,29 +468,46 @@ export function TaskDetails({ team, task: t, edit, remove, change, user, guest }
     const data = new FormData(e.currentTarget)
     const action = e.nativeEvent.submitter?.value || 'comment'
     const text = data.get('text').trim()
+    const minutes = Number(data.get('minutes')) || undefined
     const upload = data.getAll('files').filter((file) => file.name)
     if (action === 'return' && !text) return setError('Укажите, что нужно доработать.')
-    if (!['accept', 'return'].includes(action) && !text && !upload.length)
+    if (
+      !['accept', 'return'].includes(action) &&
+      !text &&
+      !upload.length &&
+      !(action === 'comment' && minutes)
+    )
       return setError('Добавьте текст или прикрепите файл.')
-    if (action === 'submit' && (!working || !reviewer || t.status >= 2))
-      return setError('Назначьте отдельного проверяющего.')
+    if (['submit', 'finish'].includes(action) && pending)
+      return setError('Сначала отметьте все шаги чек-листа.')
+    if (action === 'finish' && (!leader || !working)) return
+    if (action === 'submit' && !canSubmit) return
     if (['accept', 'return'].includes(action) && (!checking || t.status !== 2))
-      return setError('Только назначенный проверяющий может принять результат.')
-    const next = { accept: 3, return: 1, submit: 2, comment: t.status }[action]
+      return setError('Принять результат может только проверяющий.')
+    const next = { finish: 3, accept: 3, return: 1, submit: 2, comment: t.status }[action]
     const message = {
-      accept: 'Работа принята',
+      finish: 'Завершено лидером',
+      accept: working ? 'Завершено лидером' : 'Работа принята',
       return: 'Нужна доработка',
       submit: 'Результат на проверке',
       comment: 'Комментарий',
     }[action]
-    change(t, next, message, text, upload)
+    change(
+      t,
+      next,
+      message,
+      text,
+      upload,
+      minutes,
+      action === 'submit' ? data.get('assignedTo') || options[0].id : undefined,
+    )
     setError('')
   }
   return (
     <div className="details">
       <div className="between">
         <Badge status={t.status} />
-        {member && (t.status < 2 || !reviewer) && (
+        {!intent && !locked && member && (manage || working) && t.status < 2 && (
           <button className="plain" onClick={edit}>
             Изменить
           </button>
@@ -423,14 +527,45 @@ export function TaskDetails({ team, task: t, edit, remove, change, user, guest }
               .map((u) => u.name)
               .join(', ')}
       </p>
+      {minutesSpent([t]) > 0 && <small>Учтено времени · {workTime(minutesSpent([t]))}</small>}
       <p>Срок — {t.due ? new Date(t.due + 'T12:00').toLocaleDateString('ru') : 'не указан'}</p>
-      <div className="reviewHint">
-        {!reviewer
-          ? 'Проверяющий не назначен. Измените задачу и выделите отдельного участника для проверки.'
-          : t.status === 2 && checking
-            ? 'Результат ждёт вашей проверки. Примите его или укажите, что доработать.'
-            : (t.status === 3 ? 'Принял результат · ' : 'Проверяющий · ') + reviewer.name}
-      </div>
+      {t.status === 3 && (
+        <div className="reviewHint">
+          {lastResult
+            ? lastResult.action + ' · ' + team.users.find((u) => u.id === lastResult.by)?.name
+            : 'Задача выполнена'}
+        </div>
+      )}
+      {t.status === 2 && (
+        <div className="reviewHint">
+          {checking
+            ? 'Результат ждёт вашего решения. Укажите замечания, чтобы вернуть задачу.'
+            : reviewer
+              ? 'Проверяет · ' + reviewer.name
+              : 'Нужно добавить проверяющего в проект.'}
+        </div>
+      )}
+      {intent === 'Сдать на проверку' && options.length === 1 && (
+        <div className="reviewHint">Получатель — {options[0].name}</div>
+      )}
+      {!!t.steps?.length && (
+        <fieldset className="taskSteps">
+          <legend>
+            Чек-лист · {t.steps.filter((x) => x.done).length} из {t.steps.length}
+          </legend>
+          {t.steps.map((x, i) => (
+            <label className="choice" key={i}>
+              <input
+                type="checkbox"
+                checked={x.done}
+                disabled={locked || t.status >= 2 || !member || !(working || manage)}
+                onChange={() => toggleStep(i)}
+              />
+              <span>{x.title}</span>
+            </label>
+          ))}
+        </fieldset>
+      )}
       {files
         .filter((f) => f.entry == null)
         .map((f) => (
@@ -443,67 +578,136 @@ export function TaskDetails({ team, task: t, edit, remove, change, user, guest }
           <article key={x.id}>
             <strong>Из обсуждения · {team.users.find((u) => u.id === x.by)?.name}</strong>
             <p>{x.body}</p>
+            {!locked && member && x.by === user.id && (
+              <button
+                className="plain"
+                onClick={() =>
+                  window.confirm('Удалить сообщение из обсуждения?') &&
+                  patch({ projects: withoutMessage(team, t.project, x.id) })
+                }
+              >
+                Удалить сообщение
+              </button>
+            )}
           </article>
         ))}
-      {working && t.status === 0 && (
+      {!intent && working && t.status === 0 && (
         <button className="outline" onClick={() => change(t, 1, 'Начало работы')}>
           Взять в работу
         </button>
       )}
-      {checking && t.status === 3 && (
+      {!locked && leader && t.status === 3 && (
         <button className="outline" onClick={() => change(t, 1, 'Задача открыта снова')}>
           Открыть снова
         </button>
       )}
-      {t.history.map((item, i) => (
-        <article key={i}>
-          <strong>{item.action}</strong>
-          <small>
-            {team.users.find((u) => u.id === item.by)?.name} {item.date}
-          </small>
-          <p>{item.text}</p>
-          {files
-            .filter((f) => f.entry === i)
-            .map((f) => (
-              <Attachment key={f.id} item={f} />
-            ))}
-        </article>
-      ))}
-      {member && (
+      {t.history.map(
+        (item, i) =>
+          !item.deleted && (
+            <article key={i}>
+              <strong>
+                {item.action}
+                {item.minutes ? ' · ' + workTime(item.minutes) : ''}
+              </strong>
+              <small>
+                {team.users.find((u) => u.id === item.by)?.name} {item.date}
+              </small>
+              <p>{item.text}</p>
+              {!locked && member && item.action === 'Комментарий' && item.by === user.id && (
+                <button className="plain" onClick={() => erase(i)}>
+                  Удалить комментарий
+                </button>
+              )}
+              {files
+                .filter((f) => f.entry === i)
+                .map((f) => (
+                  <Attachment key={f.id} item={f} />
+                ))}
+            </article>
+          ),
+      )}
+      {!locked && (member || checking) && (
         <form onSubmit={send}>
           <label>
-            Комментарий или результат
+            {intent
+              ? t.status === 2
+                ? 'Что нужно доработать?'
+                : 'Добавьте результат или прикрепите файл'
+              : 'Комментарий или результат'}
             <textarea name="text" maxLength={3000} placeholder="Текст, ссылка или замечания" />
           </label>
           <FileInput label="Прикрепить файлы" />
+          {canSubmit && options.length > 1 && (
+            <label>
+              Проверяющий
+              <select name="assignedTo">
+                {options.map((u) => (
+                  <option key={u.id} value={u.id}>
+                    {u.name}
+                  </option>
+                ))}
+              </select>
+            </label>
+          )}
+          {working && t.status < 2 && (
+            <details
+              className="timeEntry"
+              onInvalidCapture={(e) => {
+                e.currentTarget.open = true
+              }}
+            >
+              <summary>Учесть время</summary>
+              <label>
+                Затрачено минут
+                <input
+                  type="number"
+                  inputMode="numeric"
+                  name="minutes"
+                  min="1"
+                  max="1440"
+                  step="1"
+                  placeholder="Например, 45"
+                />
+              </label>
+            </details>
+          )}
           {error && (
             <strong className="late" role="alert">
               {error}
             </strong>
           )}
           <div className="inline wrap">
-            <button className="outline" value="comment">
-              Комментировать
-            </button>
-            {working && reviewer && t.status < 2 && (
+            {!intent && (
+              <button className="outline" value="comment">
+                Комментировать
+              </button>
+            )}
+            {canSubmit && (
               <button className="accent" value="submit">
                 Сдать на проверку
               </button>
             )}
+            {working && leader && t.status < 2 && intent !== 'Сдать на проверку' && (
+              <button className={canSubmit ? 'outline' : 'accent'} value="finish">
+                Завершить без проверки
+              </button>
+            )}
             {checking && t.status === 2 && (
               <>
-                <button className="outline" value="return">
+                <button className={intent ? 'accent' : 'outline'} value="return">
                   На доработку
                 </button>
-                <button className="accent" value="accept">
-                  Принять
-                </button>
+                {!intent && (
+                  <button className="accent" value="accept">
+                    {working ? 'Завершить без проверки' : 'Принять'}
+                  </button>
+                )}
               </>
             )}
           </div>
         </form>
       )}
-      {(!guest || working) && (
+      {!intent && !locked && (manage || (working && t.status < 2)) && (
         <button className="danger" onClick={remove}>
           <Trash2 />
           Удалить задачу

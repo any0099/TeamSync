@@ -1,3 +1,4 @@
+import { educational } from '../../projectType.mjs'
 import { Invite } from '../components/Invites'
 import { projectUsers } from '../lib/project'
 import { useState } from 'react'
@@ -268,6 +269,9 @@ export function Classroom({
   const [filter, select] = useState('')
   const [dialog, set] = useState(null)
   const { courses, jobs } = school
+  const studyTeams = teams
+    .map((t) => ({ ...t, projects: t.projects.filter((p) => educational(t, p, school)) }))
+    .filter((t) => t.projects.length)
   const available = courses.filter(
     (c) =>
       !c.team ||
@@ -327,18 +331,18 @@ export function Classroom({
       <div className="between heading">
         <div>
           <h1>{teacher ? 'Проверка работ' : 'Сдача работ'}</h1>
-          <p>
-            {teacher
-              ? 'Выдайте задание на проект. Сравните версии сдачи, оставьте отзыв и выставьте оценку.'
-              : 'Здесь команда отправляет преподавателю итог проекта. К каждой версии автоматически прилагается отчёт о вкладе участников.'}
-          </p>
+          {!teacher && <p>Сдача работы не влияет на завершение проекта.</p>}
         </div>
         {teacher ? (
           <div className="inline wrap">
             <button className="outline" onClick={() => set('course')}>
               Новая дисциплина
             </button>
-            <Add onClick={() => set('job')}>Выдать задание</Add>
+            {studyTeams.length ? (
+              <Add onClick={() => set('job')}>Выдать задание</Add>
+            ) : (
+              <small>Пока нет учебных проектов</small>
+            )}
           </div>
         ) : (
           !shared &&
@@ -508,7 +512,11 @@ export function Classroom({
               }}
             />
           ) : dialog === 'job' ? (
-            <JobForm course={course} teams={teams} create={(j) => save({ jobs: [j, ...jobs] })} />
+            <JobForm
+              course={course}
+              teams={studyTeams}
+              create={(j) => save({ jobs: [j, ...jobs] })}
+            />
           ) : (
             <Submission
               course={course}

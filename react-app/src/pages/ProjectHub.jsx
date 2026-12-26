@@ -1,21 +1,23 @@
-import { useState } from 'react'
+import { roleNames, roleOf } from '../lib/roles'
+import { useState, useLayoutEffect, useRef } from 'react'
 import {
   Trash2,
   UserPlus,
   Upload,
   ArrowUpRight,
   MessagesSquare,
+  Send,
   ClipboardCheck,
 } from 'lucide-react'
 import { Avatar, Modal } from '../components/Kit'
 import { Attachment } from '../components/Forms'
 import { Invite } from '../components/Invites'
-import { projectUsers, reviewBy } from '../lib/project'
+import { projectUsers, withoutMessage, reviewBy } from '../lib/project'
 import { authors } from '../lib/education'
 import { TaskRows } from './Overview'
 import { uid } from '../data/team'
 
-export function Library({ team, project, user, go, show, patch, guest }) {
+export function Library({ team, project, user, go, show, patch, manage }) {
   const [query, search] = useState('')
   const [filter, select] = useState('')
   const [kind, pick] = useState('')
@@ -34,54 +36,54 @@ export function Library({ team, project, user, go, show, patch, guest }) {
         .toLowerCase()
         .includes(query.trim().toLowerCase()),
   )
-  const projects = team.projects.filter((p) =>
-    projectUsers(team, p.id).some((u) => u.id === user.id),
+  const projects = team.projects.filter(
+    (p) => !p.finish && projectUsers(team, p.id).some((u) => u.id === user.id),
   )
   return (
     <>
       <div className="between heading">
         <div>
           <h1>{project ? 'Файлы проекта' : 'Файлы команды'}</h1>
-          <p>
-            Материалы проекта и вложения из обсуждений задач. Нажмите на имя файла для скачивания.
-          </p>
         </div>
-        {(!projectId || projects.some((p) => p.id === projectId)) && (
-          <button
-            className="accent"
-            onClick={() =>
-              projects.length ? show('files', projectId || projects[0].id) : show('project')
-            }
-          >
-            <Upload />
-            {projects.length ? 'Загрузить файлы' : 'Новый проект'}
-          </button>
-        )}
+        {(projects.length > 0 || manage) &&
+          (!projectId || projects.some((p) => p.id === projectId)) && (
+            <button
+              className="accent"
+              onClick={() =>
+                projects.length ? show('files', projectId || projects[0].id) : show('project')
+              }
+            >
+              <Upload />
+              {projects.length ? 'Загрузить файлы' : 'Новый проект'}
+            </button>
+          )}
       </div>
-      <div className="toolbar">
-        <input
-          type="search"
-          value={query}
-          onChange={(e) => search(e.target.value)}
-          aria-label="Поиск файлов"
-          placeholder="Файл, задача или автор"
-        />
-        {!project && (
-          <select aria-label="Проект" value={filter} onChange={(e) => select(e.target.value)}>
-            <option value="">Все проекты</option>
-            {team.projects.map((p) => (
-              <option key={p.id} value={p.id}>
-                {p.name}
-              </option>
-            ))}
+      {(!project || team.files.some((f) => f.project === project.id)) && (
+        <div className="toolbar">
+          <input
+            type="search"
+            value={query}
+            onChange={(e) => search(e.target.value)}
+            aria-label="Поиск файлов"
+            placeholder="Файл, задача или автор"
+          />
+          {!project && (
+            <select aria-label="Проект" value={filter} onChange={(e) => select(e.target.value)}>
+              <option value="">Все проекты</option>
+              {team.projects.map((p) => (
+                <option key={p.id} value={p.id}>
+                  {p.name}
+                </option>
+              ))}
+            </select>
+          )}
+          <select aria-label="Источник" value={kind} onChange={(e) => pick(e.target.value)}>
+            <option value="">Все материалы</option>
+            <option value="project">Файлы проекта</option>
+            <option value="task">Вложения задач</option>
           </select>
-        )}
-        <select aria-label="Источник" value={kind} onChange={(e) => pick(e.target.value)}>
-          <option value="">Все материалы</option>
-          <option value="project">Файлы проекта</option>
-          <option value="task">Вложения задач</option>
-        </select>
-      </div>
+        </div>
+      )}
       <section className="card list">
         {!files.length && (
           <p className="empty">
@@ -101,14 +103,16 @@ export function Library({ team, project, user, go, show, patch, guest }) {
                   {f.created ? ' · ' + new Date(f.created).toLocaleDateString('ru') : ''}
                 </small>
               </div>
-              <button
-                className="plain"
-                onClick={() => (t ? show('details', t.id) : go('board', p.id))}
-              >
-                {t ? 'Задача · ' + t.title : 'Проект · ' + p.name}
-                <ArrowUpRight />
-              </button>
-              {f.entry == null && (!guest || f.by === user.id) && (
+              {(t || !project) && (
+                <button
+                  className="plain"
+                  onClick={() => (t ? show('details', t.id) : go('board', p.id))}
+                >
+                  {t ? 'Задача · ' + t.title : 'Проект · ' + p.name}
+                  <ArrowUpRight />
+                </button>
+              )}
+              {!p.finish && f.entry == null && (manage || f.by === user.id) && (
                 <button
                   className="icon"
                   aria-label={'Удалить файл ' + f.file.name}
@@ -144,19 +148,21 @@ export function Library({ team, project, user, go, show, patch, guest }) {
   )
 }
 
-export function ProjectPeople({ team, project, user, canInvite, patch, guest, show }) {
+export function ProjectPeople({ team, project, user, canInvite, patch, leader, manage, show, go }) {
   const roster = projectUsers(team, project.id)
   const others = team.users.filter((u) => !roster.includes(u))
   const [message, setMessage] = useState('')
   async function toggle(u, remove) {
     setMessage('')
+    if (remove && team.tasks.some((t) => t.project === project.id && authors(t).includes(u.id)))
+      return setMessage('Сначала переназначьте задачи этого участника.')
     if (
       remove &&
       team.tasks.some(
-        (t) => t.project === project.id && (authors(t).includes(u.id) || t.reviewer === u.id),
+        (t) => t.project === project.id && t.status === 2 && reviewBy(team, t)?.id === u.id,
       )
     )
-      return setMessage('Сначала переназначьте задачи и проверки этого участника.')
+      return setMessage('Сначала завершите проверку задач этого участника.')
     const members = remove ? roster.filter((x) => x !== u) : [...roster, u]
     await patch({
       projects: team.projects.map((p) =>
@@ -169,12 +175,14 @@ export function ProjectPeople({ team, project, user, canInvite, patch, guest, sh
       <div className="between heading">
         <div>
           <h2>Команда проекта</h2>
-          <p>
-            Состав определяет исполнителей и проверяющих. Просмотр материалов открыт всей команде.
-          </p>
         </div>
+        {leader && (
+          <button className="outline" onClick={() => go('people')}>
+            Управление ролями
+          </button>
+        )}
       </div>
-      {!guest && (
+      {leader && (
         <div className="card block invitePanel">
           {canInvite ? (
             <Invite team={team} project={project.id} />
@@ -200,14 +208,14 @@ export function ProjectPeople({ team, project, user, canInvite, patch, guest, sh
                 {user.id === u.id ? ' · Вы' : ''}
               </strong>
               <small>
-                {u.role} · Задач в проекте —{' '}
+                {roleNames[roleOf(team, u.id)]} · {u.role} · Задач в проекте —{' '}
                 {
                   team.tasks.filter((t) => t.project === project.id && authors(t).includes(u.id))
                     .length
                 }
               </small>
             </div>
-            {!guest && user.id !== u.id && roster.length > 1 && (
+            {manage && user.id !== u.id && roster.length > 1 && (
               <button className="plain" onClick={() => toggle(u, true)}>
                 Убрать из проекта
               </button>
@@ -215,7 +223,7 @@ export function ProjectPeople({ team, project, user, canInvite, patch, guest, sh
           </div>
         ))}
       </div>
-      {!guest && !!others.length && (
+      {manage && !!others.length && (
         <>
           <h2 className="sectionTitle">Добавить из команды</h2>
           <div className="card list">
@@ -239,74 +247,168 @@ export function ProjectPeople({ team, project, user, canInvite, patch, guest, sh
 
 export function Thread({ project, team, user, patch, show, participating }) {
   const items = project.messages || []
+  const editor = useRef(null)
+  const feed = useRef(null)
+  const last = useRef(null)
+  const [draft, setDraft] = useState('')
+  const [busy, setBusy] = useState(false)
+  const tasks = team.tasks.filter((t) => t.project === project.id)
+  useLayoutEffect(() => {
+    const el = feed.current
+    const newest = items[0]
+    if (
+      !last.current ||
+      newest?.by === user.id ||
+      el.scrollHeight - el.scrollTop - el.clientHeight < 140
+    )
+      el.scrollTop = el.scrollHeight
+    last.current = newest?.id
+  }, [items[0]?.id, user.id])
+  useLayoutEffect(() => {
+    const field = editor.current
+    if (!field) return
+    function resize() {
+      field.style.height = 'auto'
+      field.style.height = field.scrollHeight + 'px'
+    }
+    resize()
+    window.addEventListener('resize', resize)
+    return () => window.removeEventListener('resize', resize)
+  }, [draft, participating])
   async function send(e) {
     e.preventDefault()
     const form = e.currentTarget
-    const body = form.elements.message.value.trim()
-    if (!body) return
+    const body = draft.trim()
+    if (!body || busy) return
     const item = {
       id: uid(),
       by: user.id,
       time: new Date().toISOString(),
       body,
-      task: form.elements.task.value,
+      task: form.elements.task?.value || '',
     }
-    if (
-      await patch({
-        projects: team.projects.map((p) =>
-          p.id === project.id ? { ...p, messages: [item, ...items] } : p,
-        ),
-      })
-    )
-      form.reset()
+    setBusy(true)
+    try {
+      if (
+        await patch({
+          projects: team.projects.map((p) =>
+            p.id === project.id ? { ...p, messages: [item, ...items] } : p,
+          ),
+        })
+      ) {
+        setDraft('')
+        form.elements.message.style.height = ''
+        form.elements.message.focus()
+      }
+    } finally {
+      setBusy(false)
+    }
   }
   return (
-    <div className="card block discussion">
-      <h2>
-        <MessagesSquare /> Обсуждение проекта
-      </h2>
+    <div className="card discussion">
+      <div className="chatFeed" ref={feed} role="log" aria-label="Обсуждение проекта">
+        {!items.length && (
+          <div className="chatEmpty">
+            <MessagesSquare />
+            <strong>Начните обсуждение</strong>
+            <span>
+              {participating
+                ? 'Напишите команде или выберите задачу для обсуждения.'
+                : 'Сообщений пока нет.'}
+            </span>
+          </div>
+        )}
+        {[...items].reverse().map((item) => {
+          const t = tasks.find((t) => t.id === item.task)
+          const author = team.users.find((u) => u.id === item.by)
+          const own = item.by === user.id
+          const date = new Date(item.time)
+          return (
+            <article key={item.id} className={own ? 'own' : ''}>
+              {author && !own && <Avatar user={author} />}
+              <div className="bubble">
+                <div className="chatBy">
+                  <strong>{own ? 'Вы' : author?.name}</strong>
+                  <time dateTime={item.time} title={date.toLocaleString('ru')}>
+                    {date.toLocaleDateString() === new Date().toLocaleDateString()
+                      ? ''
+                      : date.toLocaleDateString('ru') + ' '}
+                    {date.toLocaleTimeString('ru', { hour: '2-digit', minute: '2-digit' })}
+                  </time>
+                  {own && participating && (
+                    <button
+                      className="chatDelete"
+                      title="Удалить сообщение"
+                      aria-label="Удалить сообщение"
+                      onClick={() =>
+                        window.confirm('Удалить сообщение из обсуждения?') &&
+                        patch({ projects: withoutMessage(team, project.id, item.id) })
+                      }
+                    >
+                      <Trash2 />
+                    </button>
+                  )}
+                </div>
+                {t && (
+                  <button className="chatTask" onClick={() => show('details', t.id)}>
+                    {t.title}
+                    <ArrowUpRight />
+                  </button>
+                )}
+                <p>{item.body}</p>
+              </div>
+            </article>
+          )
+        })}
+      </div>
       {participating && (
-        <form onSubmit={send}>
-          <label>
-            Сообщение
+        <form onSubmit={send} className="chatForm">
+          {tasks.length > 0 && (
+            <select name="task" aria-label="Связать с задачей" disabled={busy}>
+              <option value="">Общий чат проекта</option>
+              {tasks.map((t) => (
+                <option key={t.id} value={t.id}>
+                  {t.title}
+                </option>
+              ))}
+            </select>
+          )}
+          <div className="chatLine">
             <textarea
+              ref={editor}
               name="message"
+              aria-label="Сообщение"
+              rows={1}
               required
               maxLength={2000}
-              placeholder="Задайте вопрос или зафиксируйте решение команды"
+              placeholder="Напишите сообщение…"
+              value={draft}
+              readOnly={busy}
+              onChange={(e) => setDraft(e.target.value)}
+              onKeyDown={(e) => {
+                if (
+                  e.key === 'Enter' &&
+                  !e.shiftKey &&
+                  !e.nativeEvent.isComposing &&
+                  !window.matchMedia('(pointer: coarse)').matches
+                ) {
+                  e.preventDefault()
+                  e.currentTarget.form.requestSubmit()
+                }
+              }}
             />
-          </label>
-          <div className="inline wrap">
-            <select name="task" aria-label="Связать с задачей">
-              <option value="">Весь проект</option>
-              {team.tasks
-                .filter((t) => t.project === project.id)
-                .map((t) => (
-                  <option key={t.id} value={t.id}>
-                    {t.title}
-                  </option>
-                ))}
-            </select>
-            <button className="accent">Отправить</button>
+            <button
+              className="accent"
+              disabled={busy || !draft.trim()}
+              aria-label="Отправить"
+              title="Отправить"
+            >
+              <Send />
+              <span>Отправить</span>
+            </button>
           </div>
         </form>
       )}
-      {!items.length && <p className="empty">Здесь будет переписка команды по проекту.</p>}
-      {items.map((item) => {
-        const t = team.tasks.find((t) => t.id === item.task && t.project === project.id)
-        return (
-          <article key={item.id}>
-            <strong>{team.users.find((u) => u.id === item.by)?.name}</strong>{' '}
-            <small>{new Date(item.time).toLocaleString('ru')}</small>
-            <p>{item.body}</p>
-            {t && (
-              <button className="plain" onClick={() => show('details', t.id)}>
-                {t.title} <ArrowUpRight />
-              </button>
-            )}
-          </article>
-        )
-      })}
     </div>
   )
 }

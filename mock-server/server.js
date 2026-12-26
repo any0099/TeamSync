@@ -32,6 +32,12 @@ function workspace(user) {
           revision: 1,
           data: user.scope ? normalize([newTeam('Моя команда', user.name)]) : { teams, school },
         }
+    // Older teams in the shared demo may have only the founder profile.
+    if (key === 'demo')
+      for (const t of record.data.teams) {
+        if (!t.users.some((u) => u.id === 'b'))
+          t.users.push({ id: 'b', name: 'Владислав Медведев', role: 'UI/UX-дизайнер' })
+      }
     const storage = openStorage(dir, record)
     if (!existsSync(file)) storage.commit(record, new Map())
     spaces.set(key, { record, storage })
@@ -106,7 +112,7 @@ app.use((req, res, next) => {
   next()
 })
 
-invitations(app, root, workspace)
+const revokeOldInvites = invitations(app, root, workspace)
 app.get('/state', (req, res) => res.json(view(req)))
 app.get('/teams', (req, res) => res.json(view(req).data.teams))
 app.get('/school', (req, res) => res.json(view(req).data.school))
@@ -200,7 +206,11 @@ async function update(req, res) {
     return fail(res, 400, 'Проверьте дату завершения проекта. Допустимы годы с 2000 по 2100.')
   if (!valid(next)) return fail(res, 400, 'Проверьте поля и связи объектов.')
   if (!allowed(req, old.data, next))
-    return fail(res, 403, 'У вас нет прав на это действие. Проверьте исполнителя и проверяющего.')
+    return fail(
+      res,
+      403,
+      'У вас нет прав на это действие. Проверьте свою роль в команде и назначение задачи.',
+    )
   if (req.grant) {
     next = mergeTeam(req, next, uploads)
     if (!next) return fail(res, 403, 'Можно менять только проекты своей команды.')
@@ -211,6 +221,7 @@ async function update(req, res) {
     return fail(res, 413, 'Слишком большой объём данных.')
   space.storage.commit(record, uploads)
   space.record = record
+  revokeOldInvites(req.grant?.key || req.session.user.scope || 'demo', next.teams)
   res.status(req.method === 'POST' ? 201 : 200).json(view(req))
 }
 

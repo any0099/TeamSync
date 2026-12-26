@@ -2,6 +2,20 @@ import { day, updateRoster } from '../data/team.js'
 
 export const authors = (t) => [...new Set([t.owner, ...(t.helpers || [])])]
 export const shortDate = (d) => (d ? new Date(d + 'T12:00').toLocaleDateString('ru') : 'Без срока')
+export const workTime = (mins) =>
+  mins < 60
+    ? mins + ' мин'
+    : Math.floor(mins / 60) + ' ч' + (mins % 60 ? ' ' + (mins % 60) + ' мин' : '')
+export const minutesSpent = (tasks, userId) =>
+  tasks.reduce(
+    (sum, t) =>
+      sum +
+      (t.history || []).reduce(
+        (n, event) => n + (!userId || event.by === userId ? event.minutes || 0 : 0),
+        0,
+      ),
+    0,
+  )
 export function stats(team, projectId) {
   const tasks = team.tasks.filter((t) => t.project === projectId)
   const accepted = tasks.filter((t) => t.status === 3)
@@ -13,7 +27,14 @@ export function stats(team, projectId) {
     const late = assigned.filter(
       (t) => t.due && t.due < (t.status === 3 ? t.completed || '' : day()),
     ).length
-    return { user, assigned, done, late, share: total ? (100 * contribution) / total : 0 }
+    return {
+      user,
+      assigned,
+      done,
+      late,
+      minutes: minutesSpent(tasks, user.id),
+      share: total ? (100 * contribution) / total : 0,
+    }
   })
   return { tasks, accepted, total, rows }
 }

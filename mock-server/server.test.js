@@ -59,7 +59,8 @@ test(
     const team = state.data.teams[0]
     assert.equal(team.tasks.length, 1)
     assert.equal(team.projects.length, 1)
-    assert.deepEqual([team.tasks[0].owner, team.tasks[0].reviewer].sort(), ['a', 'b'])
+    assert.equal(team.tasks[0].owner, 'a')
+    assert.equal(team.tasks[0].reviewer, '')
     for (const invalid of [
       { name: '   ' },
       { due: '123231-01-01' },
@@ -180,5 +181,54 @@ test(
     assert.deepEqual(joined, [{ id: shared.guest, name: team.name }])
     await api('/switch', 'POST', { person: joined[0].id }, 204)
     assert.ok((await api('/tasks/t2')).helpers.includes(shared.guest))
+    // Attempts through the state endpoint must obey the same rules as the UI.
+    const guestToken = token
+    const modify = async (change, status = 200) => {
+      const current = await api('/state')
+      change(current.data.teams[0])
+      return api('/state', 'PUT', current, status)
+    }
+    await modify((t) => (t.leaderId = shared.guest), 403)
+    await modify((t) => (t.coordinatorIds = [shared.guest]), 403)
+    await modify((t) => (t.projects[0].name = 'Чужой проект'), 403)
+    token = await login('vlad')
+    await modify((t) => (t.leaderId = 'b'), 403)
+    await api('/teams/devpoint/invitations', 'POST', null, 403)
+    token = await login('demo')
+    await modify((t) => (t.coordinatorIds = ['a']), 400)
+    await modify((t) => (t.coordinatorIds = ['b', 'b']), 400)
+    await modify((t) => (t.leaderId = 'unknown'), 400)
+    await modify((t) => t.users.push({ id: 'manual', name: 'Алексей', role: 'Дизайнер' }))
+    await modify((t) => Object.assign(t, { leaderId: 'manual', coordinatorIds: ['a'] }), 403)
+    const formerLink = await issue()
+    await modify((t) => (t.coordinatorIds = [shared.guest]))
+    token = guestToken
+    await modify((t) => (t.projects[0].name = 'Разработка'))
+    await modify((t) => t.coordinatorIds.push('b'), 403)
+    await modify((t) => (t.users[0].name = 'Другое имя'), 403)
+    await api('/teams/devpoint/invitations', 'POST', null, 403)
+    token = await login('demo')
+    await modify((t) => (t.coordinatorIds = []))
+    token = guestToken
+    await modify((t) => (t.projects[0].name = 'Изменения'), 403)
+    token = await login('demo')
+    await modify((t) => Object.assign(t, { leaderId: shared.guest, coordinatorIds: ['a'] }))
+    await api('/teams/devpoint/invitations', 'POST', null, 403)
+    await modify((t) => (t.leaderId = 'b'), 403)
+    token = guestToken
+    await api('/invitations/preview', 'POST', formerLink, 410)
+    await issue()
+    await modify((t) => t.coordinatorIds.push('b'))
+    await stop()
+    await start()
+    token = (await api('/login', 'POST', account)).token
+    await api('/switch', 'POST', { person: shared.guest }, 204)
+    const restored = (await api('/state')).data.teams[0]
+    assert.equal(restored.leaderId, shared.guest)
+    assert.deepEqual(restored.coordinatorIds, ['a', 'b'])
+    await modify((t) => Object.assign(t, { leaderId: 'a', coordinatorIds: [shared.guest] }))
+    await api('/teams/devpoint/invitations', 'POST', null, 403)
+    token = await login('demo')
+    await issue()
   },
 )

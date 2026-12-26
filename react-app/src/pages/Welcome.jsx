@@ -4,12 +4,11 @@ import {
   ArrowRight,
   ArrowLeft,
   Check,
-  GraduationCap,
+  Users,
   Layers,
   ChartPie,
   FileCheck2,
   Play,
-  Users,
   Clock3,
 } from 'lucide-react'
 import { useAuthStore } from '../store/authStore'
@@ -107,7 +106,7 @@ export default function Welcome({ mode, inviteMode }) {
           <div className="guestHero">
             <div>
               <span className="guestTag">
-                <GraduationCap size={19} /> Для студенческих команд
+                <Users size={19} /> Для командной работы
               </span>
               <h1>
                 Один проект.
@@ -115,8 +114,7 @@ export default function Welcome({ mode, inviteMode }) {
                 <em>Одна команда.</em>
               </h1>
               <p>
-                Распределяйте задачи, собирайте файлы и показывайте преподавателю, что сделал каждый
-                участник.
+                Планируйте работу, обсуждайте задачи и храните результаты команды в одном месте.
               </p>
               <div className="guestActions">
                 <button className="guestPrimary" onClick={() => go('signup')}>
@@ -135,7 +133,7 @@ export default function Welcome({ mode, inviteMode }) {
           <div className="guestFeatures">
             {[
               [Layers, 'Доска задач', 'Назначайте исполнителей и следите за сроками.'],
-              [FileCheck2, 'Сдача работ', 'Сохраняйте версии файлов и получайте отзывы.'],
+              [FileCheck2, 'Результаты', 'Собирайте файлы, ссылки и решения команды.'],
               [ChartPie, 'Вклад участников', 'Смотрите, кто за что отвечал, в общем отчёте.'],
             ].map(([Icon, title, desc]) => (
               <div key={title}>

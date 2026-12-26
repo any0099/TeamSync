@@ -2,7 +2,7 @@ import { Session } from '../lib/session'
 import { readAttachment } from '../lib/uploads'
 import { useContext, useEffect, useState } from 'react'
 import { FileText, Printer, ArrowLeft, ChevronRight } from 'lucide-react'
-import { stats, authors, shortDate, number, dateTime } from '../lib/education'
+import { stats, authors, workTime, shortDate, number, dateTime } from '../lib/education'
 import { day, stages, colors } from '../data/team'
 import { Avatar } from '../components/Kit'
 
@@ -65,7 +65,9 @@ export function Contribution({ team, school, selected, go, show }) {
           <p>Доля в принятых задачах проекта</p>
         </div>
         <div className="inline wrap">
-          <ProjectPicker team={team} id={id} choose={select} />
+          {!selected && team.projects.length > 1 && (
+            <ProjectPicker team={team} id={id} choose={select} />
+          )}
           <button className="accent" onClick={() => open(true)}>
             <FileText />
             Сформировать отчёт
@@ -81,7 +83,7 @@ export function Contribution({ team, school, selected, go, show }) {
         >
           <div>
             <b>{total}</b>
-            <small>задач принято</small>
+            <small>задач выполнено</small>
           </div>
         </div>
         <section>
@@ -108,8 +110,9 @@ export function Contribution({ team, school, selected, go, show }) {
               <tr>
                 <th>Участник</th>
                 <th>Назначено</th>
-                <th>Принято</th>
+                <th>Выполнено</th>
                 <th>Просрочено</th>
+                <th>Время</th>
                 <th>Доля</th>
               </tr>
             </thead>
@@ -125,6 +128,7 @@ export function Contribution({ team, school, selected, go, show }) {
                   <td>{r.assigned.length}</td>
                   <td>{r.done.length}</td>
                   <td>{r.late}</td>
+                  <td>{workTime(r.minutes)}</td>
                   <td>
                     <strong>{number(r.share)}%</strong>
                   </td>
@@ -134,13 +138,13 @@ export function Contribution({ team, school, selected, go, show }) {
           </table>
         </div>
         <p className="note">
-          Все принятые задачи равнозначны. Вклад в совместную задачу делится поровну между
-          исполнителями. Просрочка видна отдельно. Оценку выставляет преподаватель.
+          Все выполненные задачи равнозначны. Вклад в совместную задачу делится поровну между
+          исполнителями. Время указывают сами исполнители. Оно не влияет на долю участия.
         </p>
       </section>
       <section className="card block">
-        <h2>Принятые задачи</h2>
-        {!accepted.length && <p className="empty">Сначала примите результат на доске проекта.</p>}
+        <h2>Выполненные задачи</h2>
+        {!accepted.length && <p className="empty">Завершите задачу на доске проекта.</p>}
         {accepted.map((t) => (
           <button className="entry" key={t.id} onClick={() => show('details', t.id)}>
             <div>
@@ -304,8 +308,8 @@ function Report({ team, project, jobs, data, school, back }) {
         <TextLinks text={goal || project.name} />
         {project.description !== goal && <TextLinks text={project.description} />}
         <p>
-          Принято {accepted.length} из {tasks.length} задач. Срок проекта — {shortDate(project.due)}
-          .
+          Выполнено {accepted.length} из {tasks.length} задач. Срок проекта —{' '}
+          {shortDate(project.due)}.
         </p>
         <h2>Вклад команды</h2>
         {rows.map((r) => (
@@ -314,7 +318,8 @@ function Report({ team, project, jobs, data, school, back }) {
               {r.user.name} · {number(r.share)}%
             </strong>
             <p>
-              {r.user.role} · Принято {r.done.length} из {r.assigned.length} · Просрочено {r.late}
+              {r.user.role} · Выполнено {r.done.length} из {r.assigned.length} · Просрочено {r.late}{' '}
+              · Время {workTime(r.minutes)}
             </p>
             <p>{r.done.map((t) => t.title).join(' · ')}</p>
           </section>

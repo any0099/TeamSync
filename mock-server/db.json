@@ -34,6 +34,7 @@
       "projects": [
         {
           "id": "web",
+          "kind": "study",
           "name": "TeamSync",
           "description": "Рабочее пространство студенческой команды",
           "color": 0,
@@ -52,7 +53,7 @@
           "priority": 1,
           "description": "",
           "history": [],
-          "reviewer": "b"
+          "reviewer": ""
         }
       ],
       "log": [],

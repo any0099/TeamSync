@@ -1,3 +1,5 @@
+import { webAddress } from './src/lib/project.js'
+import { validRoles } from './src/lib/roles.js'
 export function validDate(value) {
   if (value === undefined || value === '') return true
   if (
@@ -47,6 +49,7 @@ export function valid(data) {
         named(t) &&
         list(t.users) &&
         t.users.length &&
+        validRoles(t) &&
         t.users.every(
           (u) =>
             named(u) &&
@@ -57,6 +60,19 @@ export function valid(data) {
         t.projects.every(
           (p) =>
             named(p) &&
+            [undefined, 'regular', 'study'].includes(p.kind) &&
+            (p.links === undefined ||
+              (list(p.links) &&
+                p.links.length <= 60 &&
+                p.links.every((l) => text(l.name) && webAddress(l.url)))) &&
+            (p.finish === undefined ||
+              (text(p.finish?.summary, 2000) &&
+                validDate(p.finish.date) &&
+                !!p.finish.date &&
+                t.users.some((u) => u.id === p.finish.by) &&
+                (!p.finish.url || webAddress(p.finish.url)) &&
+                Array.isArray(t.tasks) &&
+                t.tasks.every((task) => task?.project !== p.id || task.status === 3))) &&
             (p.messages === undefined ||
               (list(p.messages) &&
                 p.messages.every(
@@ -83,10 +99,21 @@ export function valid(data) {
           (task) =>
             t.projects.some((p) => p.id === task.project) &&
             t.users.some((u) => u.id === task.owner) &&
+            (task.steps === undefined ||
+              (Array.isArray(task.steps) &&
+                task.steps.length <= 30 &&
+                task.steps.every(
+                  (x) =>
+                    text(x?.title, 160) &&
+                    typeof x.done === 'boolean' &&
+                    (task.status < 2 || x.done),
+                ))) &&
             Array.isArray(task.history) &&
             task.history.every(
               (h) =>
                 text(h?.action) &&
+                (h.minutes === undefined ||
+                  (Number.isInteger(h.minutes) && h.minutes > 0 && h.minutes <= 1440)) &&
                 typeof h.text === 'string' &&
                 h.text.length <= 3000 &&
                 t.users.some((u) => u.id === h.by),
@@ -102,12 +129,10 @@ export function valid(data) {
               (t.users.some((u) => u.id === task.reviewer) &&
                 task.owner !== task.reviewer &&
                 !task.helpers?.includes(task.reviewer))) &&
-            [task.owner, ...(task.helpers || []), ...(task.reviewer ? [task.reviewer] : [])].every(
-              (id) => {
-                const members = t.projects.find((p) => p.id === task.project)?.members
-                return !members || members.includes(id)
-              },
-            ) &&
+            [task.owner, ...(task.helpers || [])].every((id) => {
+              const members = t.projects.find((p) => p.id === task.project)?.members
+              return !members || members.includes(id)
+            }) &&
             [0, 1, 2].includes(task.priority),
         ) &&
         list(t.files) &&
@@ -156,7 +181,11 @@ export function valid(data) {
         new Set(j.targets.map((x) => x.team)).size === j.targets.length &&
         j.targets.every(
           (x) =>
-            teams.some((t) => t.id === x.team && t.projects.some((p) => p.id === x.project)) &&
+            teams.some(
+              (t) =>
+                t.id === x.team &&
+                t.projects.some((p) => p.id === x.project && p.kind !== 'regular'),
+            ) &&
             Array.isArray(x.versions) &&
             x.versions.every(validSubmission),
         ),

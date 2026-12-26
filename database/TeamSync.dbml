@@ -21,7 +21,11 @@ Table team_members [headercolor: #377c91] {
   id bigint [pk, increment]
   team_id bigint [not null, ref: > teams.id]
   user_id bigint [not null, ref: > users.id]
-  role varchar(100) [not null]
+  role varchar(100) [not null, note: 'Специальность участника']
+  access_level varchar(16) [not null, default: 'member']
+  checks {
+    `access_level IN ('leader', 'coordinator', 'member')`
+  }
   indexes {
     (team_id, user_id) [unique]
   }
@@ -57,6 +61,12 @@ Table projects [headercolor: #6356b9] {
   due_date date
   color smallint [not null, default: 0]
   github_snapshot jsonb
+  kind varchar(12) [not null, default: 'regular']
+  links jsonb
+  finish jsonb
+  checks {
+    `kind IN ('regular', 'study')`
+  }
 }
 
 Table project_members [headercolor: #6356b9] {
@@ -83,10 +93,11 @@ Table tasks [headercolor: #6356b9] {
   title varchar(100) [not null]
   description text
   status smallint [not null, default: 0, note: '0 — в планах, 1 — в работе, 2 — на проверке, 3 — готово']
-  reviewer_id bigint [ref: > team_members.id, note: 'Проверяющий не участвует в выполнении задачи']
+  reviewer_id bigint [ref: > team_members.id, note: 'Текущий проверяющий. В приложении определяется по роли лидера и последней сдаче.']
   priority smallint [not null, default: 1, note: '0 — низкий, 1 — средний, 2 — высокий']
   due_date date
   completed_on date
+  steps jsonb
   checks {
     `status BETWEEN 0 AND 3`
     `priority BETWEEN 0 AND 2`
@@ -109,8 +120,16 @@ Table task_events [headercolor: #6356b9] {
   task_id bigint [not null, ref: > tasks.id]
   author_id bigint [not null, ref: > team_members.id]
   action varchar(80) [not null]
+  assigned_to_id bigint [ref: > team_members.id, note: 'Получатель результата на момент сдачи']
+  minutes smallint
   body text
+  deleted boolean [not null, default: false, note: 'При удалении комментария очищаются текст и вложения, время сохраняется']
   created_at timestamptz [not null, default: `now()`]
+  checks {
+    `minutes BETWEEN 1 AND 1440`
+    `assigned_to_id IS NULL OR (action = 'Результат на проверке' AND assigned_to_id <> author_id)`
+    `NOT deleted OR (action = 'Комментарий' AND COALESCE(body, '') = '')`
+  }
 }
 
 // Дисциплины, выдача заданий и версии работ

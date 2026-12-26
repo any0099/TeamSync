@@ -1,3 +1,7 @@
+import { Planner, Notifications } from './pages/Planner'
+import { CalendarDays } from 'lucide-react'
+import People from './pages/People'
+import { roleNames, roleOf } from './lib/roles'
 import { Library, ReviewQueue } from './pages/ProjectHub'
 import { projectUsers, withoutProject } from './lib/project'
 import { Invite, JoinedTeams, Join } from './components/Invites'
@@ -16,6 +20,7 @@ import { Session } from './lib/session'
 import Welcome from './pages/Welcome'
 import Shared from './pages/Shared'
 import { BookOpen, BarChart3, UserRoundSearch, Presentation, GitBranch } from 'lucide-react'
+import { destinations } from './lib/transitions'
 import { authors } from './lib/education'
 import { Classroom } from './pages/Classroom'
 import { Contribution } from './pages/Contribution'
@@ -31,7 +36,6 @@ import {
   Files,
   Search,
   ChevronsUpDown,
-  Pencil,
   Plus,
   Menu,
   GraduationCap,
@@ -57,12 +61,14 @@ const pages = {
   overview: ['Обзор', LayoutDashboard],
   projects: ['Проекты', FolderKanban],
   tasks: ['Мои задачи', ListChecks],
-  people: ['Участники', Users],
+  calendar: ['Календарь', CalendarDays],
+  people: ['Команда', Users],
   files: ['Файлы', Files],
-  study: ['Сдача работ', BookOpen],
+
   score: ['Вклад и отчёт', BarChart3],
   recruiting: ['Поиск команды', UserRoundSearch],
   git: ['GitHub', GitBranch],
+  study: ['Учёба', BookOpen],
   teacher: ['Преподаватель', Presentation],
 }
 const titles = {
@@ -188,7 +194,6 @@ function Workspace({
   const connected = useWorkspaceStore((s) => s.connected)
   const teacherMode = useWorkspaceStore((s) => s.teacher)
   const account = useWorkspaceStore((s) => s.account)
-  const canInvite = remote && !shared && !guest
   const localUpdate = useWorkspaceStore((s) => s.update)
   const teams = shared ? classTeams : db.teams
   const school = shared ? classSchool : db.school
@@ -216,6 +221,11 @@ function Workspace({
   const team = linked || teams.find((t) => t.id === teamId) || teams[0]
   const user =
     team.users.find((u) => u.id === (remote ? guest || account?.person : person)) || team.users[0]
+  const role = roleOf(team, user.id)
+  const leader = role === 'leader' && !teacherMode
+  const manage = leader || (role === 'coordinator' && !teacherMode)
+  const canInvite = remote && !shared && leader
+  const hasProject = team.projects.some((p) => !p.finish && projectUsers(team, p.id).includes(user))
   const detail = team.tasks.find((t) => t.id === params.taskId)
   const page = shared ? localPage : route === 'details' ? 'board' : route
   const projectId = shared ? localProject : detail?.project || params.projectId
@@ -251,25 +261,25 @@ function Workspace({
     }
   }, [remote, shared, page, kind, refreshMembers])
   const match = (value) => value.toLowerCase().includes(query.trim().toLowerCase())
-  function go(next, id = null) {
+  function go(next, id = null, tab) {
     if (shared) {
       setPage(next)
       setProjectId(id)
-    } else navigate(pathFor(next, id), { replace: route === 'details' })
+    } else navigate(pathFor(next, id), { replace: route === 'details', state: { tab } })
     setMenu(false)
     setModal({})
     window.scrollTo(0, 0)
   }
-  function show(next, id) {
-    if (next === 'task' && !team.projects.some((p) => projectUsers(team, p.id).includes(user)))
-      next = 'project'
+  function show(next, id, preset) {
+    if (next === 'task' && !hasProject) next = 'project'
+    if (next === 'project' && !manage) return go('people')
     setMenu(false)
     setQuery('')
     if (!shared && next === 'details') {
       setPopup({})
       navigate('/tasks/' + encodeURIComponent(id), { replace: route === 'details' })
     } else if (!next && route === 'details') go('board', projectId)
-    else setModal({ kind: next, id })
+    else setModal({ kind: next, id, preset })
   }
   function switchTeam(id) {
     setTeamId(id)
@@ -305,22 +315,25 @@ function Workspace({
     ]
   }
   const taskContext = { team, user, patch, attach }
-  async function change(t, status, action, text = '', files = []) {
-    if (await setStatus(taskContext, t, status, action, text, files)) show()
+  async function change(t, status, action, text = '', files = [], minutes, assignedTo) {
+    if (await setStatus(taskContext, t, status, action, text, files, minutes, assignedTo)) show()
   }
   function move(t, status) {
-    if (
-      !authors(t).includes(user.id) ||
-      t.status >= 2 ||
-      status === 2 ||
-      status === 3 ||
-      t.status === 2 ||
-      (t.status === 3 && status !== 1)
-    ) {
-      show('details', t.id)
+    if (!destinations(team, t, user.id).includes(status)) return
+    if (t.status === 3) return change(t, 1, 'Задача открыта снова')
+    if (t.status === 2 && status === 3)
+      return change(t, 3, authors(t).includes(user.id) ? 'Завершено лидером' : 'Работа принята')
+    if (t.status === 2 || status >= 2) {
+      const intent =
+        t.status === 2
+          ? 'На доработку'
+          : status === 2
+            ? 'Сдать на проверку'
+            : 'Завершить без проверки'
+      setModal({ kind: 'details', id: t.id, intent })
       return
     }
-    change(t, status, stages[status])
+    return change(t, status, stages[status])
   }
   if (
     !shared &&
@@ -329,9 +342,21 @@ function Workspace({
   )
     return <NotFound />
   const restricted = (id) =>
-    (guest && id === 'recruiting') || (remote && !teacherMode && id === 'teacher')
+    ((guest || !leader) && id === 'recruiting') || (remote && !teacherMode && id === 'teacher')
   if (restricted(page)) return <Navigate to="/overview" replace />
-  const props = { team, user, show, go, canInvite, guest, remote, connected: connected[team.id] }
+  const props = {
+    team,
+    user,
+    show,
+    go,
+    canInvite,
+    guest,
+    remote,
+    leader,
+    manage,
+    hasProject,
+    connected: connected[team.id],
+  }
   const edu = {
     ...props,
     shared,
@@ -383,13 +408,19 @@ function Workspace({
         </button>
         <nav className="primaryNav">
           {Object.entries(pages)
-            .filter(([id]) => (!shared || id !== 'teacher') && !restricted(id))
+            .filter(([id]) => ['overview', 'projects', 'tasks', 'calendar', 'people'].includes(id))
             .map(([id, [label, Icon]]) =>
               shared ? (
                 <button
                   key={id}
                   onClick={() => go(id)}
-                  aria-current={page === id ? 'page' : undefined}
+                  aria-current={
+                    page === id ||
+                    (id === 'projects' && ['board', 'git', 'score'].includes(page)) ||
+                    (id === 'people' && page === 'recruiting')
+                      ? 'page'
+                      : undefined
+                  }
                 >
                   <Icon />
                   {label}
@@ -398,7 +429,13 @@ function Workspace({
                 <Link
                   to={pathFor(id)}
                   key={id}
-                  aria-current={page === id ? 'page' : undefined}
+                  aria-current={
+                    page === id ||
+                    (id === 'projects' && ['board', 'git', 'score'].includes(page)) ||
+                    (id === 'people' && page === 'recruiting')
+                      ? 'page'
+                      : undefined
+                  }
                   onClick={() => setMenu(false)}
                 >
                   <Icon />
@@ -407,34 +444,12 @@ function Workspace({
               ),
             )}
         </nav>
-        <div className="asideLabel between">
-          Проекты
-          <button className="icon" aria-label="Новый проект" onClick={() => show('project')}>
-            <Plus />
-          </button>
-        </div>
-        <nav>
-          {team.projects.map((p) => (
-            <button
-              key={p.id}
-              aria-current={page === 'board' && p.id === projectId ? 'page' : undefined}
-              onClick={() => go('board', p.id)}
-            >
-              <Dot color={p.color} />
-              {p.name}
-            </button>
-          ))}
-        </nav>
         <div className="bottom">
-          <button className="sampleLink" onClick={() => go('sample')}>
-            <GraduationCap />
-            Трекер · Часть А
-          </button>
-          <button className="profile" onClick={() => show('profile')}>
+          <button aria-label="Профиль" className="profile" onClick={() => show('profile')}>
             <Avatar user={user} />
             <div>
               <strong>{user.name}</strong>
-              <small>{user.role}</small>
+              <small>{roleNames[role]}</small>
             </div>
             <ChevronsUpDown />
           </button>
@@ -451,6 +466,7 @@ function Workspace({
             <Search />
             Поиск
           </button>
+          <Notifications key={team.id + user.id} {...props} />
           <button aria-label="Открыть профиль" onClick={() => show('profile')}>
             <Avatar user={user} />
           </button>
@@ -465,9 +481,20 @@ function Workspace({
           {(page === 'study' || page === 'teacher') && (
             <Classroom key={page} {...edu} teacher={page === 'teacher'} />
           )}
+          {['score', 'git'].includes(page) && projectId && (
+            <button className="plain toProject" onClick={() => go('board', projectId)}>
+              ← К проекту
+            </button>
+          )}
+          {page === 'recruiting' && (
+            <button className="plain toProject" onClick={() => go('people')}>
+              ← Команда
+            </button>
+          )}
           {page === 'score' && <Contribution {...edu} selected={projectId} />}
           {page === 'recruiting' && <Recruit {...edu} />}
           {page === 'git' && <GitPanel {...edu} selected={projectId} />}
+          {page === 'calendar' && <Planner {...props} />}
           {page === 'projects' && <Projects {...props} />}
           {page === 'tasks' && (
             <>
@@ -478,7 +505,8 @@ function Workspace({
           {page === 'board' && !project && <Projects {...props} />}
           {page === 'board' && project && (
             <Board
-              key={project.id}
+              key={project.id + (location.state?.tab || '')}
+              initialTab={location.state?.tab}
               {...edu}
               project={project}
               move={move}
@@ -495,45 +523,7 @@ function Workspace({
               <HomePage />
             </div>
           )}
-          {page === 'people' && (
-            <>
-              <div className="between heading">
-                <h1>Участники</h1>
-                {!guest && <Add onClick={() => show('person')}>Добавить участника</Add>}
-              </div>
-              {canInvite && (
-                <div className="card invitePanel">
-                  <Invite team={team} />
-                </div>
-              )}
-              <div className="card list">
-                {team.users.map((u) => (
-                  <button
-                    className="entry"
-                    key={u.id}
-                    disabled={!!guest}
-                    onClick={() => show('person', u.id)}
-                  >
-                    <Avatar user={u} />
-                    <div>
-                      <strong>{u.name}</strong>{' '}
-                      {u.github && <span className="handle">@{u.github}</span>}
-                      <small>
-                        {u.role}{' '}
-                        {canInvite && !connected[team.id]?.includes(u.id) && '· Нет аккаунта'} ·
-                        Открытых задач{' '}
-                        {
-                          team.tasks.filter((t) => authors(t).includes(u.id) && t.status !== 3)
-                            .length
-                        }
-                      </small>
-                    </div>
-                    {!guest && <Pencil />}
-                  </button>
-                ))}
-              </div>
-            </>
-          )}
+          {page === 'people' && <People key={team.id} {...edu} />}
           {page === 'files' && <Library {...edu} />}
         </main>
       </div>
@@ -543,7 +533,7 @@ function Workspace({
           title={
             modal.id && ['task', 'project', 'person'].includes(kind)
               ? 'Редактирование'
-              : titles[kind]
+              : modal.intent || titles[kind]
           }
           close={() => show()}
         >
@@ -606,11 +596,15 @@ function Workspace({
                     <Avatar user={u} />
                     <div>
                       {u.name}
-                      <small>{u.role}</small>
+                      <small>{roleNames[roleOf(team, u.id)]}</small>
                     </div>
                     {u.id === user.id && <Check />}
                   </button>
                 ))}
+              <button className="entry" onClick={() => go('sample')}>
+                <GraduationCap />
+                Трекер · Часть А
+              </button>
               {exit && (
                 <button className="outline" onClick={exit}>
                   Выйти
@@ -621,13 +615,14 @@ function Workspace({
           {kind === 'team' && (
             <PersonForm
               isTeam
+              ownerName={account?.name}
               submit={async (data) => {
-                const created = newTeam(data.name, data.role)
+                const created = newTeam(data.name, data.role, remote ? account?.person : undefined)
                 if (await update([...teams, created])) switchTeam(created.id)
               }}
             />
           )}
-          {kind === 'person' && (
+          {kind === 'person' && leader && (
             <>
               {canInvite && modal.id && !connected[team.id]?.includes(modal.id) && (
                 <div className="invitePanel">
@@ -653,7 +648,7 @@ function Workspace({
               />
             </>
           )}
-          {kind === 'removeProject' && project && (
+          {kind === 'removeProject' && leader && project && (
             <>
               <h3>{project.name}</h3>
               <p>
@@ -696,8 +691,11 @@ function Workspace({
               </form>
             </>
           )}
-          {kind === 'project' && (
+          {kind === 'project' && manage && (
             <ProjectForm
+              assigned={school.jobs.some((j) =>
+                j.targets.some((x) => x.team === team.id && x.project === modal.id),
+              )}
               project={team.projects.find((p) => p.id === modal.id)}
               submit={async (p) => {
                 if (!modal.id) p.members = team.users.map((u) => u.id)
@@ -709,7 +707,8 @@ function Workspace({
             <TaskForm
               {...props}
               task={task}
-              project={projectId || team.projects[0].id}
+              initialDue={modal.preset?.due}
+              project={modal.preset?.project || projectId || team.projects[0]?.id}
               submit={async (t) => {
                 const saveTask = task ? editTask : addTask
                 if (await saveTask(taskContext, t)) go('board', t.project)
@@ -730,6 +729,14 @@ function Workspace({
             <TaskDetails
               {...props}
               task={task}
+              intent={modal.intent}
+              toggleStep={(i) =>
+                editTask(taskContext, {
+                  ...task,
+                  steps: task.steps.map((x, j) => (i === j ? { ...x, done: !x.done } : x)),
+                })
+              }
+              patch={patch}
               change={change}
               edit={() => show('task', task.id)}
               remove={() => setModal({ kind: 'remove', id: task.id, fromDetails: true })}

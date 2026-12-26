@@ -134,7 +134,7 @@ export function Cover({ color }) {
 }
 export function ProjectCard({ project: p, tasks, open }) {
   const count = tasks.filter((t) => t.status === 3).length
-  const percent = tasks.length ? Math.round((count * 100) / tasks.length) : 0
+  const percent = p.finish ? 100 : tasks.length ? Math.round((count * 100) / tasks.length) : 0
   return (
     <button className="project card" onClick={open}>
       <Cover color={p.color} />
@@ -143,7 +143,11 @@ export function ProjectCard({ project: p, tasks, open }) {
           <b>{p.name}</b>
           <ArrowUpRight />
         </div>
-        <p>{p.description || 'Открыть доску задач'}</p>
+        <p>
+          {p.finish
+            ? 'Завершён · ' + dateLabel(p.finish.date)
+            : p.description || 'Открыть доску задач'}
+        </p>
         <div className="between small">
           <span>
             Выполнено {count} из {tasks.length}
